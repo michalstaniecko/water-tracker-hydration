@@ -4,7 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import "react-native-reanimated";
-import "../global.css";
+import "@/global.css";
 import { useWaterStore } from "@/stores/water";
 import { useSetupStore } from "@/stores/setup";
 import i18n from "@/plugins/i18n";
@@ -25,7 +25,7 @@ import { useAppliedTheme } from "@/hooks/useAppliedTheme";
 import { View } from "react-native";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const { fetchOrInitData: fetchOrInitWaterData } = useWaterStore();
@@ -58,12 +58,12 @@ export default function RootLayout() {
       return;
     }
     isThemeFetchStarted.current = true;
-    fetchOrInitTheme().finally(() => setThemeReady(true));
+    void fetchOrInitTheme().finally(() => setThemeReady(true));
   }, [fetchOrInitTheme]);
 
   useEffect(() => {
     const { languageCode: deviceLanguageCode } = getLocales()[0];
-    i18n.changeLanguage(
+    void i18n.changeLanguage(
       languageCode ? languageCode : (deviceLanguageCode as string | undefined),
     );
   }, [languageCode]);
@@ -88,7 +88,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (appReady) {
-      SplashScreen.hideAsync();
+      void SplashScreen.hideAsync();
     }
   }, [appReady]);
 

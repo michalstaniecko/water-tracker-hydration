@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AppState } from "react-native";
+import { AppState, type AppStateStatus } from "react-native";
 import * as Linking from "expo-linking";
 import { useNotificationsStore } from "@/stores/notifications";
 import { useSetupStore } from "@/stores/setup";
@@ -12,7 +12,7 @@ import {
   syncToWidget,
 } from "@/services/widgetService";
 
-interface UseAppLifecycleParams {
+type UseAppLifecycleParams = {
   fetchOrInitSetup: () => Promise<void>;
   fetchOrInitWaterData: () => Promise<void>;
   fetchOrInitOnboarding: () => Promise<void>;
@@ -20,9 +20,9 @@ interface UseAppLifecycleParams {
   fetchOrInitNotifications: () => Promise<void>;
   fetchOrInitTheme: () => Promise<void>;
   initializeConsent: () => Promise<void>;
-  createAutomaticBackup: () => void;
-  checkAndUnlockAchievements: () => void;
-}
+  createAutomaticBackup: () => Promise<boolean>;
+  checkAndUnlockAchievements: () => Promise<void>;
+};
 
 export function useAppLifecycle({
   fetchOrInitSetup,
@@ -34,61 +34,62 @@ export function useAppLifecycle({
   initializeConsent,
   createAutomaticBackup,
   checkAndUnlockAchievements,
-}: UseAppLifecycleParams) {
+}: UseAppLifecycleParams): void {
   const appState = useRef(AppState.currentState);
   const isNotificationsInitialized = useRef(false);
   const isWidgetInitialized = useRef(false);
   const isSyncing = useRef(false);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener(
-      "change",
-      async (nextAppState) => {
-        if (
-          appState.current.match(/inactive|background/) &&
-          nextAppState === "active"
-        ) {
-          fetchOrInitWaterData();
-          checkAndUnlockAchievements();
-          // Sync any changes made from widget while app was in background
-          // Only sync if widget data has been initialized and no sync is already in progress
-          if (isWidgetInitialized.current && !isSyncing.current) {
-            isSyncing.current = true;
-            try {
-              await syncFromWidget();
-              // Push fresh app data to widget
-              await syncToWidget();
-            } finally {
-              isSyncing.current = false;
-            }
-          }
+    const subscription = AppState.addEventListener("change", (nextAppState) => {
+      void handleAppStateChange(nextAppState);
+    });
 
-          // Correct notification counter and reschedule when app becomes active
-          // Use getState() to get fresh values instead of stale closure values
-          // Only reschedule if notifications store has been initialized
-          if (isNotificationsInitialized.current) {
-            const notificationsState = useNotificationsStore.getState();
-            const setupState = useSetupStore.getState();
-            if (
-              notificationsState.enabled &&
-              notificationsState.permissionStatus === "granted"
-            ) {
-              // Correct counter for notifications fired while in background
-              await notificationsState.correctNotificationCount();
-
-              const { title, body } = getNotificationContent();
-              await notificationsState.scheduleReminders(
-                setupState.day.startHour,
-                setupState.day.endHour,
-                title,
-                body,
-              );
-            }
+    async function handleAppStateChange(nextAppState: AppStateStatus) {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === "active"
+      ) {
+        void fetchOrInitWaterData();
+        void checkAndUnlockAchievements();
+        // Sync any changes made from widget while app was in background
+        // Only sync if widget data has been initialized and no sync is already in progress
+        if (isWidgetInitialized.current && !isSyncing.current) {
+          isSyncing.current = true;
+          try {
+            await syncFromWidget();
+            // Push fresh app data to widget
+            await syncToWidget();
+          } finally {
+            isSyncing.current = false;
           }
         }
-        appState.current = nextAppState;
-      },
-    );
+
+        // Correct notification counter and reschedule when app becomes active
+        // Use getState() to get fresh values instead of stale closure values
+        // Only reschedule if notifications store has been initialized
+        if (isNotificationsInitialized.current) {
+          const notificationsState = useNotificationsStore.getState();
+          const setupState = useSetupStore.getState();
+          if (
+            notificationsState.enabled &&
+            notificationsState.permissionStatus === "granted"
+          ) {
+            // Correct counter for notifications fired while in background
+            await notificationsState.correctNotificationCount();
+
+            const { title, body } = getNotificationContent();
+            await notificationsState.scheduleReminders(
+              setupState.day.startHour,
+              setupState.day.endHour,
+              title,
+              body,
+            );
+          }
+        }
+      }
+      appState.current = nextAppState;
+    }
 
     // Handle deep links from widget
     const handleDeepLink = async (event: { url: string }) => {
@@ -110,7 +111,7 @@ export function useAppLifecycle({
         });
         if (!isNaN(amount) && amount > 0) {
           await handleWidgetAddWater(amount);
-          checkAndUnlockAchievements();
+          void checkAndUnlockAchievements();
           logInfo("Water added successfully from deep link", {
             operation: "handleDeepLink",
             component: "RootLayout",
@@ -127,7 +128,9 @@ export function useAppLifecycle({
     };
 
     // Listen for deep links while app is running
-    const linkingSubscription = Linking.addEventListener("url", handleDeepLink);
+    const linkingSubscription = Linking.addEventListener("url", (event) => {
+      void handleDeepLink(event);
+    });
 
     // Initialize app - must wait for stores before handling deep links
     const initializeApp = async () => {
@@ -149,7 +152,7 @@ export function useAppLifecycle({
       isNotificationsInitialized.current = true;
 
       // Create automatic backup on app start (once per day)
-      createAutomaticBackup();
+      void createAutomaticBackup();
 
       // Initialize widget data after stores are loaded
       await initializeWidgetData();
@@ -162,11 +165,13 @@ export function useAppLifecycle({
       }
     };
 
-    initializeApp();
+    void initializeApp();
 
     return () => {
       subscription.remove();
       linkingSubscription.remove();
     };
+    // Runs once on mount: the injected store actions are stable references.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }

@@ -6,7 +6,7 @@ import {
   exportToCSV,
   importFromJSON,
   importFromCSV,
-  BackupData,
+  type BackupData,
 } from "@/utils/backup";
 import { useWaterStore } from "@/stores/water";
 import { useGamificationStore } from "@/stores/gamification";

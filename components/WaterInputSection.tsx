@@ -36,7 +36,7 @@ export default function WaterInputSection({ trackWaterAdd }: Props) {
 
   const handleQuickAction = async (amount: number) => {
     try {
-      impactMedium();
+      void impactMedium();
       const currentWater = waterStore.getTodayWater();
       const newCurrentWater = Math.min(
         Number(currentWater) + amount,
@@ -63,7 +63,7 @@ export default function WaterInputSection({ trackWaterAdd }: Props) {
     const amount = Number(selectedAmount);
     if (modalMode === "add") {
       try {
-        impactMedium();
+        void impactMedium();
         const currentWater = Number(waterStore.getTodayWater());
         const newWater = Math.min(currentWater + amount, MAX_DAILY_WATER);
         await waterStore.setTodayWater(newWater.toString());
@@ -77,7 +77,7 @@ export default function WaterInputSection({ trackWaterAdd }: Props) {
         });
       }
     } else if (modalMode === "remove") {
-      impactLight();
+      void impactLight();
       const currentWater = Number(waterStore.getTodayWater());
       const newWater = Math.max(currentWater - amount, 0);
       await waterStore.setTodayWater(newWater.toString());

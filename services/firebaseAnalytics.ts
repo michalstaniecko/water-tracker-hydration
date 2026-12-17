@@ -12,7 +12,7 @@ import {
   setAnalyticsCollectionEnabled,
   setUserProperty,
 } from "@react-native-firebase/analytics";
-import { AnalyticsEvent } from "@/utils/analytics";
+import { type AnalyticsEvent } from "@/utils/analytics";
 
 let isAnalyticsEnabled = false;
 

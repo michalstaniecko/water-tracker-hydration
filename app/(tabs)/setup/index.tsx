@@ -2,9 +2,17 @@ import { View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { type ComponentProps } from "react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { useConsentStore } from "@/stores/consent";
 import { useThemeColors } from "@/hooks/useThemeColors";
+
+type SettingsMenuItem = {
+  id: string;
+  title: string;
+  icon: ComponentProps<typeof FontAwesome>["name"];
+  onPress: () => void | Promise<void>;
+};
 
 export default function SettingsMenu() {
   const router = useRouter();
@@ -12,7 +20,7 @@ export default function SettingsMenu() {
   const { privacyOptionsRequired, showPrivacyOptions } = useConsentStore();
   const themeColors = useThemeColors();
 
-  const menuItems = [
+  const menuItems: SettingsMenuItem[] = [
     {
       id: "general",
       title: t("general"),
@@ -51,7 +59,7 @@ export default function SettingsMenu() {
             title: t("consent:privacySettings"),
             icon: "shield",
             onPress: showPrivacyOptions,
-          },
+          } satisfies SettingsMenuItem,
         ]
       : []),
   ];
@@ -70,7 +78,7 @@ export default function SettingsMenu() {
             >
               <View className="flex-row items-center gap-3">
                 <FontAwesome
-                  name={item.icon as any}
+                  name={item.icon}
                   size={24}
                   color={themeColors.iconPrimary}
                 />

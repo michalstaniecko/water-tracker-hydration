@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { logError, logWarning } from "./errorLogging";
-import { sanitizeNonNegativeNumber } from "./validation";
-import { HistoryRows } from "@/stores/water";
+import { logError, logWarning } from "@/utils/errorLogging";
+import { sanitizeNonNegativeNumber } from "@/utils/validation";
+import { type HistoryRows } from "@/stores/water";
 import dayjs from "@/plugins/dayjs";
 import { DEFAULT_DATE_FORMAT } from "@/config/date";
 import { AUTO_BACKUP_RETENTION_DAYS } from "@/constants/app";
@@ -15,10 +15,11 @@ export type WaterHistoryData = {
 
 export type BackupData = {
   waterData: HistoryRows;
-  setupData: any;
-  gamificationData: any;
-  onboardingData: any;
-  statisticsData?: any;
+  // Raw persisted store snapshots; validated by each store when it loads them.
+  setupData: unknown;
+  gamificationData: unknown;
+  onboardingData: unknown;
+  statisticsData?: unknown;
   exportDate: string;
   version: string;
 };
@@ -163,7 +164,9 @@ export async function restoreBackup(backup: BackupData): Promise<boolean> {
 export async function exportToJSON(): Promise<string | null> {
   try {
     const backup = await createBackup();
-    if (!backup) return null;
+    if (!backup) {
+      return null;
+    }
 
     return JSON.stringify(backup, null, 2);
   } catch (error) {
@@ -325,7 +328,9 @@ export async function importFromCSV(csvContent: string): Promise<boolean> {
 export async function createAutoBackup(): Promise<boolean> {
   try {
     const backup = await createBackup();
-    if (!backup) return false;
+    if (!backup) {
+      return false;
+    }
 
     const backupKey = `autoBackup_${new Date().toISOString().split("T")[0]}`;
     await AsyncStorage.setItem(backupKey, JSON.stringify(backup));
@@ -392,7 +397,9 @@ export async function getAutoBackups(): Promise<string[]> {
 export async function restoreAutoBackup(backupKey: string): Promise<boolean> {
   try {
     const backupData = await AsyncStorage.getItem(backupKey);
-    if (!backupData) return false;
+    if (!backupData) {
+      return false;
+    }
 
     const backup: BackupData = JSON.parse(backupData);
     return await restoreBackup(backup);

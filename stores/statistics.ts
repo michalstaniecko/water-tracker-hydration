@@ -1,7 +1,9 @@
 import { create } from "zustand";
 import dayjs from "@/plugins/dayjs";
-import { useWaterStore } from "./water";
-import { useSetupStore } from "./setup";
+// Known cycle (stores <-> widgetService); see "Known debt" in CLAUDE.md.
+// eslint-disable-next-line import/no-cycle
+import { useWaterStore } from "@/stores/water";
+import { useSetupStore } from "@/stores/setup";
 import { DEFAULT_DATE_FORMAT } from "@/config/date";
 import { trackEngagement, trackGoalAchievement } from "@/utils/analytics";
 
@@ -22,8 +24,10 @@ export type PeriodStats = {
   dailyData: DailyStats[];
 };
 
+export type TrendDirection = "up" | "down" | "stable";
+
 export type TrendData = {
-  direction: "up" | "down" | "stable";
+  direction: TrendDirection;
   percentageChange: number;
   description: string;
 };
@@ -123,7 +127,9 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
 
   getBestDay: (period: PeriodType) => {
     const stats = get().getPeriodStats(period);
-    if (stats.dailyData.length === 0) return null;
+    if (stats.dailyData.length === 0) {
+      return null;
+    }
 
     const best = stats.dailyData.reduce((max, current) =>
       current.amount > max.amount ? current : max,
@@ -136,7 +142,9 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
     const history = useWaterStore.getState().history;
     const minimumWater = parseInt(useSetupStore.getState().minimumWater);
 
-    if (!history) return 0;
+    if (!history) {
+      return 0;
+    }
 
     let streak = 0;
     let currentDate = dayjs();
@@ -163,7 +171,9 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
       }
 
       // Prevent infinite loop
-      if (streak > 365) break;
+      if (streak > 365) {
+        break;
+      }
     }
 
     // Track significant streaks
@@ -194,7 +204,7 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
         ? Math.round(((currentAvg - previousAvg) / previousAvg) * 100)
         : 0;
 
-    let direction: "up" | "down" | "stable";
+    let direction: TrendDirection;
     if (Math.abs(percentageChange) < 5) {
       direction = "stable";
     } else if (percentageChange > 0) {
@@ -203,12 +213,12 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
       direction = "down";
     }
 
-    const description =
-      direction === "up"
-        ? `Average increased by ${percentageChange}%`
-        : direction === "down"
-          ? `Average decreased by ${Math.abs(percentageChange)}%`
-          : "Average remained stable";
+    const descriptions: Record<TrendDirection, string> = {
+      up: `Average increased by ${percentageChange}%`,
+      down: `Average decreased by ${Math.abs(percentageChange)}%`,
+      stable: "Average remained stable",
+    };
+    const description = descriptions[direction];
 
     // Track trend for analytics
     trackEngagement("trend_viewed", {

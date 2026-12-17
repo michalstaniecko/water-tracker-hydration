@@ -5,15 +5,18 @@
  * Provides bidirectional sync: app data -> widget display, widget actions -> app state.
  */
 
+// Known cycle (stores <-> widgetService); see "Known debt" in CLAUDE.md.
+/* eslint-disable import/no-cycle */
 import { useWaterStore } from "@/stores/water";
 import { useSetupStore } from "@/stores/setup";
+/* eslint-enable import/no-cycle */
 import { useStatisticsStore } from "@/stores/statistics";
 import { getToday } from "@/utils/date";
 import {
   writeWidgetData,
   readWidgetData,
   refreshWidget,
-  WidgetData,
+  type WidgetData,
 } from "@/utils/sharedData";
 import { logError, logInfo } from "@/utils/errorLogging";
 import i18n from "@/plugins/i18n";
@@ -24,7 +27,9 @@ const DAILY_WATER_LIMIT = 20000;
  * Calculates percentage of daily goal achieved
  */
 function calculatePercentage(current: number, goal: number): number {
-  if (goal <= 0) return 0;
+  if (goal <= 0) {
+    return 0;
+  }
   const percentage = Math.round((current / goal) * 100);
   return Math.min(percentage, 100);
 }

@@ -10,8 +10,8 @@ export function useActivityHoursRescheduler(
     endHour: string,
     title: string,
     body: string,
-  ) => void,
-) {
+  ) => Promise<void>,
+): void {
   const isInitialMount = useRef(true);
 
   // Reschedule notifications when activity hours change (skip initial mount)
@@ -23,7 +23,7 @@ export function useActivityHoursRescheduler(
     const { enabled, permissionStatus } = useNotificationsStore.getState();
     if (enabled && permissionStatus === "granted") {
       const { title, body } = getNotificationContent();
-      scheduleReminders(startHour, endHour, title, body);
+      void scheduleReminders(startHour, endHour, title, body);
     }
   }, [startHour, endHour, scheduleReminders]);
 }

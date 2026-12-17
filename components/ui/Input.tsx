@@ -1,4 +1,9 @@
-import { TextInput, KeyboardTypeOptions, View, Keyboard } from "react-native";
+import {
+  TextInput,
+  type KeyboardTypeOptions,
+  View,
+  Keyboard,
+} from "react-native";
 import { useEffect, useRef, useState } from "react";
 import { Label } from "@/components/ui/Label";
 
@@ -24,7 +29,6 @@ export default function Input({
   label,
 }: Props) {
   const [value, setValue] = useState(`${initValue}`);
-  const [isFocused, setIsFocused] = useState(false);
   const ref = useRef<TextInput>(null);
   const valueRef = useRef(value);
   const onBlurRef = useRef(onBlur);
@@ -43,12 +47,10 @@ export default function Input({
     onChangeText?.(text);
   }
   function blurHandler() {
-    setIsFocused(false);
     onBlurRef.current?.(valueRef.current);
   }
 
   function focusHandler() {
-    setIsFocused(true);
     ref.current?.focus();
   }
 

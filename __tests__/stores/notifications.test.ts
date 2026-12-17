@@ -6,6 +6,17 @@ import {
   DEFAULT_MAX_NOTIFICATIONS,
 } from "@/constants/notifications";
 
+// Import mocked modules for assertions
+import {
+  setupNotificationChannel,
+  getPermissionStatus,
+  scheduleSmartNotifications,
+  cancelAllNotifications,
+  getScheduledNotifications,
+  getNotificationContent,
+} from "@/services/notificationService";
+import { logError, logWarning } from "@/utils/errorLogging";
+
 // Mock notification service
 jest.mock("@/services/notificationService", () => ({
   setupNotificationChannel: jest.fn().mockResolvedValue(undefined),
@@ -26,28 +37,6 @@ jest.mock("@/utils/errorLogging", () => ({
   logError: jest.fn(),
   logWarning: jest.fn(),
 }));
-
-// Import mocked modules for assertions
-import {
-  setupNotificationChannel,
-  getPermissionStatus,
-  scheduleSmartNotifications,
-  cancelAllNotifications,
-  getScheduledNotifications,
-  getNotificationContent,
-} from "@/services/notificationService";
-import { logError, logWarning } from "@/utils/errorLogging";
-
-const initialState = {
-  enabled: false,
-  intervalMinutes: DEFAULT_REMINDER_INTERVAL,
-  permissionStatus: "undetermined",
-  lastScheduledTime: null,
-  lastDrinkTimestamp: null,
-  notificationsSinceLastDrink: 0,
-  maxNotifications: DEFAULT_MAX_NOTIFICATIONS,
-  scheduledCount: 0,
-};
 
 describe("NotificationsStore", () => {
   beforeEach(async () => {

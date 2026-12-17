@@ -1,18 +1,20 @@
-import React, { Component, ReactNode } from "react";
+import { type ReactNode } from "react";
+import type React from "react";
+import { Component } from "react";
 import { View, Text } from "react-native";
-import { withTranslation, WithTranslation } from "react-i18next";
+import { withTranslation, type WithTranslation } from "react-i18next";
 import { logError } from "@/utils/errorLogging";
 
-interface ErrorBoundaryProps extends WithTranslation {
+type ErrorBoundaryProps = {
   children: ReactNode;
   fallback?: ReactNode;
   componentName?: string;
-}
+} & WithTranslation;
 
-interface ErrorBoundaryState {
+type ErrorBoundaryState = {
   hasError: boolean;
   error?: Error;
-}
+};
 
 /**
  * Error Boundary component to catch and handle errors in React component tree
@@ -32,7 +34,7 @@ class ErrorBoundaryComponent extends Component<
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     // Log the error with context
     logError(error, {
       operation: "React Component Error",
@@ -43,7 +45,7 @@ class ErrorBoundaryComponent extends Component<
     });
   }
 
-  render() {
+  override render() {
     const { t } = this.props;
 
     if (this.state.hasError) {

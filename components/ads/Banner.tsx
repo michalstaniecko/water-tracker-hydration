@@ -10,9 +10,10 @@ import { useConsentStore } from "@/stores/consent";
 
 const adUnitId = __DEV__
   ? TestIds.ADAPTIVE_BANNER
-  : Platform.OS === "ios"
-    ? "ca-app-pub-7007354971618918/3005971080"
-    : "ca-app-pub-7007354971618918/3882663398";
+  : Platform.select({
+      ios: "ca-app-pub-7007354971618918/3005971080",
+      default: "ca-app-pub-7007354971618918/3882663398",
+    });
 
 export const Banner = () => {
   const bannerRef = useRef<BannerAd>(null);

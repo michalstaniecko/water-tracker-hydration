@@ -7,7 +7,7 @@
 
 import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
-import { logError, logWarning } from "./errorLogging";
+import { logError, logWarning } from "@/utils/errorLogging";
 
 const HydrationWidgetModule = requireOptionalNativeModule("HydrationWidget");
 
@@ -20,7 +20,7 @@ export const SHARED_PREFS_NAME = "website.ihumbak.hydration.widget";
 /**
  * Widget data structure shared between app and native widgets
  */
-export interface WidgetData {
+export type WidgetData = {
   todayWater: number;
   dailyGoal: number;
   percentage: number;
@@ -30,7 +30,7 @@ export interface WidgetData {
   dateKey: string;
   goalText?: string;
   streakText?: string;
-}
+};
 
 /**
  * Default widget data when no data is available

@@ -8,9 +8,9 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import dayjs from "@/plugins/dayjs";
-import { PeriodStats, DailyStats } from "@/stores/statistics";
-import { logError } from "./errorLogging";
-import { trackDataExport } from "./analytics";
+import { type PeriodStats, type DailyStats } from "@/stores/statistics";
+import { logError } from "@/utils/errorLogging";
+import { trackDataExport } from "@/utils/analytics";
 
 export type ReportType = "weekly" | "monthly" | "custom";
 
@@ -170,8 +170,6 @@ function generateReportHTML(data: ReportData): string {
  * @returns Promise<boolean> - Success status
  */
 export async function exportReportToPDF(data: ReportData): Promise<boolean> {
-  const startTime = Date.now();
-
   try {
     // Generate HTML content
     const html = generateReportHTML(data);
@@ -192,7 +190,6 @@ export async function exportReportToPDF(data: ReportData): Promise<boolean> {
       });
     }
 
-    const duration = Date.now() - startTime;
     trackDataExport("pdf", true);
 
     return true;

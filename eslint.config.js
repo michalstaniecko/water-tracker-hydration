@@ -15,6 +15,10 @@ const TEST_FILES = [
   "**/*.{test,spec}.{ts,tsx,js}",
   "jest.setup.js",
 ];
+const TS_TEST_FILES = [
+  "**/__tests__/**/*.{ts,tsx}",
+  "**/*.{test,spec}.{ts,tsx}",
+];
 // Non-UI modules whose exported functions form the app's internal API.
 const MODULE_API_FILES = [
   "utils/**/*.ts",
@@ -48,6 +52,7 @@ module.exports = defineConfig([
     rules: {
       // Types are the documentation: no escape hatches.
       "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-empty-object-type": "error",
       "@typescript-eslint/no-non-null-assertion": "error",
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       "@typescript-eslint/consistent-type-imports": [
@@ -101,9 +106,9 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              group: ["../*"],
+              group: ["./*", "../*"],
               message:
-                'Import from the project root with the "@/..." alias instead of a parent-relative path.',
+                'Import from the project root with the "@/..." alias instead of a relative path.',
             },
           ],
         },
@@ -115,11 +120,36 @@ module.exports = defineConfig([
     },
   },
   {
+    // The logging layer is the only place allowed to write to the console;
+    // everything else goes through `utils/errorLogging.ts`.
+    files: [
+      "utils/errorLogging.ts",
+      "utils/analytics.ts",
+      "services/crashlytics.ts",
+      "services/firebaseAnalytics.ts",
+    ],
+    rules: { "no-console": "off" },
+  },
+  {
     files: TEST_FILES,
+    rules: { "no-console": "off" },
+  },
+  {
+    // Local Expo modules are self-contained packages with their own internals.
+    files: ["modules/**"],
+    rules: { "no-restricted-imports": "off" },
+  },
+  {
+    files: TS_TEST_FILES,
     rules: {
-      // Tests may load modules lazily after `jest.mock` / `jest.resetModules`.
+      // Tests may load modules lazily after `jest.mock` / `jest.isolateModules`,
+      // typed as `typeof import("...")`, and assert on values known to exist.
       "@typescript-eslint/no-require-imports": "off",
-      "no-console": "off",
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { fixStyle: "inline-type-imports", disallowTypeAnnotations: false },
+      ],
+      "@typescript-eslint/no-non-null-assertion": "off",
     },
   },
   {

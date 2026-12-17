@@ -1,4 +1,4 @@
-import { View, Text, ViewStyle } from "react-native";
+import { View, Text, type ViewStyle } from "react-native";
 
 type Props = {
   title?: string;

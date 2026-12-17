@@ -2,7 +2,6 @@ import { create } from "zustand";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import * as DocumentPicker from "expo-document-picker";
-import { Platform } from "react-native";
 import {
   createBackup,
   restoreBackup,
@@ -13,12 +12,12 @@ import {
   createAutoBackup,
   getAutoBackups,
   restoreAutoBackup,
-  BackupData,
+  type BackupData,
 } from "@/utils/backup";
 import { logError } from "@/utils/errorLogging";
-import { useWaterStore } from "./water";
-import { useGamificationStore } from "./gamification";
-import { useSetupStore } from "./setup";
+import { useWaterStore } from "@/stores/water";
+import { useGamificationStore } from "@/stores/gamification";
+import { useSetupStore } from "@/stores/setup";
 
 type BackupStore = {
   isLoading: boolean;
@@ -131,15 +130,14 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
         copyToCacheDirectory: true,
       });
 
-      if (result.canceled || !result.assets || result.assets.length === 0) {
+      const pickedFile = result.canceled ? undefined : result.assets[0];
+      if (!pickedFile) {
         set({ isLoading: false });
         return false;
       }
 
       // Read the file
-      const fileContent = await FileSystem.readAsStringAsync(
-        result.assets[0].uri,
-      );
+      const fileContent = await FileSystem.readAsStringAsync(pickedFile.uri);
 
       // Import the data
       const success = await importFromJSON(fileContent);
@@ -173,15 +171,14 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
         copyToCacheDirectory: true,
       });
 
-      if (result.canceled || !result.assets || result.assets.length === 0) {
+      const pickedFile = result.canceled ? undefined : result.assets[0];
+      if (!pickedFile) {
         set({ isLoading: false });
         return false;
       }
 
       // Read the file
-      const fileContent = await FileSystem.readAsStringAsync(
-        result.assets[0].uri,
-      );
+      const fileContent = await FileSystem.readAsStringAsync(pickedFile.uri);
 
       // Import the data
       const success = await importFromCSV(fileContent);

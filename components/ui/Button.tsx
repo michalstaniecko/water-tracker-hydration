@@ -1,5 +1,5 @@
 import { Pressable, Text } from "react-native";
-import { useHaptics, HapticType } from "@/hooks/useHaptics";
+import { useHaptics, type HapticType } from "@/hooks/useHaptics";
 
 type ButtonProps = {
   text: string;
@@ -14,6 +14,19 @@ type ButtonProps = {
    */
   haptic?: HapticType | boolean;
 };
+function getContainerClassName(
+  disabled: boolean | undefined,
+  isOutlined: boolean,
+): string {
+  if (disabled) {
+    return "bg-gray-400 dark:bg-gray-700 p-4 rounded-lg opacity-50";
+  }
+  if (isOutlined) {
+    return "bg-white dark:bg-gray-900 border border-blue-500 dark:border-blue-400 p-4 rounded-lg active:opacity-50 transition-all";
+  }
+  return "bg-blue-500 p-4 rounded-lg active:opacity-50 active:bg-blue-400 transition-all";
+}
+
 export default function Button({
   text,
   onPress,
@@ -28,7 +41,7 @@ export default function Button({
       if (haptic) {
         const hapticType =
           typeof haptic === "boolean" ? "impactMedium" : haptic;
-        triggerHaptic(hapticType);
+        void triggerHaptic(hapticType);
       }
       onPress?.();
     }
@@ -38,13 +51,7 @@ export default function Button({
     <Pressable
       onPress={handlePress}
       disabled={disabled}
-      className={
-        disabled
-          ? "bg-gray-400 dark:bg-gray-700 p-4 rounded-lg opacity-50"
-          : isOutlined
-            ? "bg-white dark:bg-gray-900 border border-blue-500 dark:border-blue-400 p-4 rounded-lg active:opacity-50 transition-all"
-            : "bg-blue-500 p-4 rounded-lg active:opacity-50 active:bg-blue-400 transition-all"
-      }
+      className={getContainerClassName(disabled, isOutlined)}
     >
       <Text
         className={`text-lg text-center font-bold ${isOutlined ? "text-blue-500 dark:text-blue-400" : "text-white"}`}

@@ -8,7 +8,11 @@ import {
 } from "react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useStatisticsStore, PeriodType } from "@/stores/statistics";
+import {
+  useStatisticsStore,
+  type PeriodType,
+  type TrendDirection,
+} from "@/stores/statistics";
 import { Card } from "@/components/ui/Card";
 import { LineChart } from "react-native-gifted-charts";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -25,6 +29,27 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 
 type TabType = "week" | "month" | "history";
 
+const TREND_PRESENTATION: Record<
+  TrendDirection,
+  { arrow: string; className: string; labelKey: string }
+> = {
+  up: {
+    arrow: "↑",
+    className: "text-green-600 dark:text-green-400",
+    labelKey: "trendUp",
+  },
+  down: {
+    arrow: "↓",
+    className: "text-red-600 dark:text-red-400",
+    labelKey: "trendDown",
+  },
+  stable: {
+    arrow: "→",
+    className: "text-gray-600 dark:text-gray-400",
+    labelKey: "trendStable",
+  },
+};
+
 const possibleDateFormatsFrom = [
   "YYYY-MM-DD", // ISO format (common in backups)
   "MM/DD/YYYY",
@@ -40,7 +65,6 @@ export default function Statistics() {
   // const [isExporting, setIsExporting] = useState(false);
   const { getPeriodStats, getBestDay, getCurrentStreak, getTrend } =
     useStatisticsStore();
-  const { minimumWater } = useSetupStore();
   // Subscribe to water history to trigger re-render when water data changes
   const history = useWaterStore((state) => state.history);
   const themeColors = useThemeColors();
@@ -224,27 +248,13 @@ export default function Statistics() {
                   </Text>
                   <View className="flex-row items-center gap-2">
                     <Text
-                      className={`text-2xl ${
-                        trend.direction === "up"
-                          ? "text-green-600 dark:text-green-400"
-                          : trend.direction === "down"
-                            ? "text-red-600 dark:text-red-400"
-                            : "text-gray-600 dark:text-gray-400"
-                      }`}
+                      className={`text-2xl ${TREND_PRESENTATION[trend.direction].className}`}
                     >
-                      {trend.direction === "up"
-                        ? "↑"
-                        : trend.direction === "down"
-                          ? "↓"
-                          : "→"}
+                      {TREND_PRESENTATION[trend.direction].arrow}
                     </Text>
                     <View>
                       <Text className="font-semibold text-base text-gray-900 dark:text-gray-100">
-                        {trend.direction === "up"
-                          ? t("trendUp")
-                          : trend.direction === "down"
-                            ? t("trendDown")
-                            : t("trendStable")}
+                        {t(TREND_PRESENTATION[trend.direction].labelKey)}
                       </Text>
                       <Text className="text-sm text-gray-600 dark:text-gray-400">
                         {trend.description}

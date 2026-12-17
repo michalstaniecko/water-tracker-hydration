@@ -2,7 +2,7 @@ import React from "react";
 import { act, create } from "react-test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useConsentStore } from "@/stores/consent";
-import { useWaterInterstitial } from "../useWaterInterstitial";
+import { useWaterInterstitial } from "@/hooks/useWaterInterstitial";
 
 // All mock state lives inside the jest.mock factory closure — no hoisting issues
 jest.mock("react-native-google-mobile-ads", () => {
@@ -78,7 +78,16 @@ function renderHookSync(hookFn: () => ReturnType<typeof useWaterInterstitial>) {
 
 const { InterstitialAd } = jest.requireMock(
   "react-native-google-mobile-ads",
-) as any;
+) as {
+  InterstitialAd: {
+    createForAdRequest: jest.Mock;
+    _ad: {
+      load: jest.Mock;
+      show: jest.Mock;
+      _listeners: Record<string, () => void>;
+    };
+  };
+};
 const mockAd = InterstitialAd._ad;
 
 beforeEach(() => {
@@ -131,7 +140,7 @@ describe("useWaterInterstitial — trackWaterAdd counter", () => {
     const { result } = renderHookSync(() => useWaterInterstitial());
     // Simulate ad loaded
     act(() => {
-      mockAd._listeners["loaded"]();
+      mockAd._listeners["loaded"]!();
     });
 
     await act(async () => {
@@ -149,7 +158,7 @@ describe("useWaterInterstitial — trackWaterAdd counter", () => {
     consentReady();
     const { result } = renderHookSync(() => useWaterInterstitial());
     act(() => {
-      mockAd._listeners["loaded"]();
+      mockAd._listeners["loaded"]!();
     });
 
     await act(async () => {
@@ -172,7 +181,7 @@ describe("useWaterInterstitial — trackWaterAdd counter", () => {
     consentReady();
     const { result } = renderHookSync(() => useWaterInterstitial());
     act(() => {
-      mockAd._listeners["loaded"]();
+      mockAd._listeners["loaded"]!();
     });
 
     await act(async () => {
@@ -187,7 +196,7 @@ describe("useWaterInterstitial — trackWaterAdd counter", () => {
 
     // Simulate preload completing for the next ad
     act(() => {
-      mockAd._listeners["loaded"]();
+      mockAd._listeners["loaded"]!();
     });
 
     await act(async () => {
@@ -247,7 +256,7 @@ describe("useWaterInterstitial — persistent counter", () => {
 
     const loadCallsBefore = (mockAd.load as jest.Mock).mock.calls.length;
     act(() => {
-      mockAd._listeners["closed"]();
+      mockAd._listeners["closed"]!();
     });
 
     expect(mockAd.load).toHaveBeenCalledTimes(loadCallsBefore + 1);

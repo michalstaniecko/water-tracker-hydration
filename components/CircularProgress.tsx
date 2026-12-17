@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Platform, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import Animated, {

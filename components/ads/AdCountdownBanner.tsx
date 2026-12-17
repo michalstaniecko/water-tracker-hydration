@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
-interface Props {
+type Props = {
   countdown: number | null;
-}
+};
 
 export function AdCountdownBanner({ countdown }: Props) {
   const { t } = useTranslation();
@@ -26,7 +26,9 @@ export function AdCountdownBanner({ countdown }: Props) {
     }
   }, [visible, translateY]);
 
-  if (!visible) return null;
+  if (!visible) {
+    return null;
+  }
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">

@@ -71,7 +71,9 @@ describe("withPodsDeploymentTarget", () => {
         puts cfgs.map { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].inspect }.join(',')
       `;
       const r = spawnSync("ruby", ["-e", script], { encoding: "utf8" });
-      if (r.status !== 0) throw new Error(r.stderr);
+      if (r.status !== 0) {
+        throw new Error(r.stderr);
+      }
       return r.stdout.trim();
     };
 

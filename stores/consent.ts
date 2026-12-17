@@ -1,5 +1,7 @@
 import { create } from "zustand";
-import mobileAds, { AdsConsentStatus } from "react-native-google-mobile-ads";
+import mobileAds, {
+  type AdsConsentStatus,
+} from "react-native-google-mobile-ads";
 import {
   requestConsentInfo,
   loadAndShowConsentFormIfRequired,

@@ -31,13 +31,13 @@ export function initializeNotificationHandler(): void {
 
 export type PermissionStatus = "granted" | "denied" | "undetermined";
 
-export interface NotificationScheduleParams {
+export type NotificationScheduleParams = {
   intervalMinutes: number;
   startHour: string; // "HH:mm" format
   endHour: string; // "HH:mm" format
   title: string;
   body: string;
-}
+};
 
 /**
  * Gets the localized notification content (title and body) for reminder notifications.
@@ -151,8 +151,8 @@ export function calculateNotificationTimes(
   const now = dayjs();
 
   // Parse start and end hours
-  const [startH, startM] = startHour.split(":").map(Number);
-  const [endH, endM] = endHour.split(":").map(Number);
+  const [startH = 0, startM = 0] = startHour.split(":").map(Number);
+  const [endH = 0, endM = 0] = endHour.split(":").map(Number);
 
   const startMinutes = startH * 60 + startM;
   const endMinutes = endH * 60 + endM;
@@ -207,14 +207,14 @@ export function calculateNotificationTimes(
   return times;
 }
 
-export interface SmartScheduleParams {
+export type SmartScheduleParams = {
   intervalMinutes: number;
   startHour: string; // "HH:mm" format
   endHour: string; // "HH:mm" format
   lastDrinkTimestamp: string | null;
   maxNotifications: number; // 0 = unlimited
   notificationsSinceLastDrink: number;
-}
+};
 
 /**
  * Calculates smart notification times anchored to the last drink timestamp.
@@ -241,8 +241,8 @@ export function calculateSmartNotificationTimes(
     return [];
   }
 
-  const [startH, startM] = startHour.split(":").map(Number);
-  const [endH, endM] = endHour.split(":").map(Number);
+  const [startH = 0, startM = 0] = startHour.split(":").map(Number);
+  const [endH = 0, endM = 0] = endHour.split(":").map(Number);
   const startMinutes = startH * 60 + startM;
   const endMinutes = endH * 60 + endM;
 

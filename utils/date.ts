@@ -2,10 +2,10 @@ import dayjs from "@/plugins/dayjs";
 import { DEFAULT_DATE_FORMAT } from "@/config/date";
 import { logWarning } from "@/utils/errorLogging";
 
-export function getToday(format = DEFAULT_DATE_FORMAT) {
+export function getToday(format = DEFAULT_DATE_FORMAT): string {
   try {
     return dayjs().format(format);
-  } catch (error) {
+  } catch {
     logWarning("Error formatting today date, using default", {
       operation: "getToday",
       data: { format },
@@ -18,7 +18,7 @@ export function convertDateFormat(
   date: string,
   from: string | string[],
   to: string,
-) {
+): string {
   try {
     if (dayjs(date, to, true).isValid()) {
       return date;
@@ -32,7 +32,7 @@ export function convertDateFormat(
       return date;
     }
     return converted.format(to);
-  } catch (error) {
+  } catch {
     logWarning("Error converting date format", {
       operation: "convertDateFormat",
       data: { date, from, to },
@@ -44,7 +44,7 @@ export function convertDateFormat(
 export function convertDateToFormat(
   date: string | Date,
   format = DEFAULT_DATE_FORMAT,
-) {
+): string {
   try {
     const converted = dayjs(date);
     if (!converted.isValid()) {
@@ -55,7 +55,7 @@ export function convertDateToFormat(
       return dayjs().format(format);
     }
     return converted.format(format);
-  } catch (error) {
+  } catch {
     logWarning("Error converting date to format", {
       operation: "convertDateToFormat",
       data: { date, format },

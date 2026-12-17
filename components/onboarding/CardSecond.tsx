@@ -2,12 +2,7 @@ import { Pressable, Text, View } from "react-native";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Card } from "@/components/ui/Card";
 import { useOnboardingStore } from "@/stores/onboarding";
-import Animated, {
-  FadeIn,
-  FadeOut,
-  StretchInY,
-  StretchOutY,
-} from "react-native-reanimated";
+import Animated, { StretchInY, StretchOutY } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 
 const tipId = 1;

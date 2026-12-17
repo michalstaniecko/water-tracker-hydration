@@ -35,7 +35,7 @@ export function trackEvent(
   }
 
   if (service === "firebase") {
-    logFirebaseEvent(event);
+    void logFirebaseEvent(event);
   }
 }
 

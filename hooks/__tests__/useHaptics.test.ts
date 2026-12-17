@@ -3,9 +3,9 @@ import { Platform } from "react-native";
 import {
   triggerHapticFeedback,
   useHaptics,
-  HapticType,
+  type HapticType,
   IS_HAPTICS_SUPPORTED,
-} from "../useHaptics";
+} from "@/hooks/useHaptics";
 import { useSetupStore } from "@/stores/setup";
 
 // Mock expo-haptics
@@ -127,7 +127,9 @@ describe("triggerHapticFeedback", () => {
       // To properly test web platform, we need to isolate the module
       jest.isolateModules(() => {
         Platform.OS = "web";
-        const { triggerHapticFeedback: webTrigger } = require("../useHaptics");
+        const {
+          triggerHapticFeedback: webTrigger,
+        } = require("@/hooks/useHaptics");
         webTrigger("impactMedium", true);
         expect(Haptics.impactAsync).not.toHaveBeenCalled();
       });
@@ -169,11 +171,11 @@ describe("triggerHapticFeedback", () => {
 
   describe("all haptic types integration", () => {
     it("should correctly map all haptic types to their Expo counterparts", async () => {
-      const testCases: Array<{
+      const testCases: {
         type: HapticType;
         expectedMethod: jest.Mock;
         expectedArg?: string;
-      }> = [
+      }[] = [
         {
           type: "impactLight",
           expectedMethod: Haptics.impactAsync as jest.Mock,

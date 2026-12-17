@@ -59,7 +59,20 @@ async function executeHaptic(type: HapticType): Promise<void> {
  * - isHapticsSupported: Whether the platform supports haptics
  * - isEnabled: Current user preference for haptics
  */
-export function useHaptics() {
+export type UseHapticsResult = {
+  triggerHaptic: (type: HapticType) => Promise<void>;
+  impactLight: () => Promise<void>;
+  impactMedium: () => Promise<void>;
+  impactHeavy: () => Promise<void>;
+  notificationSuccess: () => Promise<void>;
+  notificationWarning: () => Promise<void>;
+  notificationError: () => Promise<void>;
+  selection: () => Promise<void>;
+  isHapticsSupported: boolean;
+  isEnabled: boolean;
+};
+
+export function useHaptics(): UseHapticsResult {
   const { hapticsEnabled } = useSetupStore();
 
   const triggerHaptic = async (type: HapticType): Promise<void> => {

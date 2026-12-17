@@ -10,6 +10,8 @@ import {
   DEFAULT_GLASS_CAPACITY,
   MAX_QUICK_ACTION_AMOUNT,
 } from "@/constants/app";
+// Known cycle (stores <-> widgetService); see "Known debt" in CLAUDE.md.
+// eslint-disable-next-line import/no-cycle
 import { syncToWidget } from "@/services/widgetService";
 
 export enum SetupOptions {
@@ -64,7 +66,7 @@ type SetupActions = {
   getOptions: () => SetupState;
   setOption: (
     option: SetupOptions,
-    value: number | string | {} | boolean | QuickAction[],
+    value: number | string | SetupState["day"] | boolean | QuickAction[],
   ) => Promise<void>;
   reset: () => Promise<void>;
   fetchOrInitData: () => Promise<void>;
@@ -161,16 +163,21 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
               "quickActionCustom",
             ];
             const validQuickActions = parsedData.quickActions
-              .filter(
-                (action: any) =>
-                  typeof action === "object" &&
-                  action !== null &&
-                  typeof action.id === "string" &&
-                  typeof action.amount === "number" &&
-                  typeof action.labelKey === "string" &&
-                  validLabelKeys.includes(action.labelKey) &&
-                  typeof action.enabled === "boolean",
-              )
+              .filter((action: unknown): action is QuickAction => {
+                if (typeof action !== "object" || action === null) {
+                  return false;
+                }
+                const candidate = action as Record<string, unknown>;
+                return (
+                  typeof candidate.id === "string" &&
+                  typeof candidate.amount === "number" &&
+                  typeof candidate.labelKey === "string" &&
+                  validLabelKeys.includes(
+                    candidate.labelKey as QuickActionLabelKey,
+                  ) &&
+                  typeof candidate.enabled === "boolean"
+                );
+              })
               .map((action: QuickAction) => ({
                 ...action,
                 amount: Math.min(action.amount, MAX_QUICK_ACTION_AMOUNT),
@@ -271,7 +278,7 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
   },
   setOption: async (
     option: SetupOptions,
-    value: number | string | {} | boolean | QuickAction[],
+    value: number | string | SetupState["day"] | boolean | QuickAction[],
   ) => {
     set((state) => ({
       ...state,

@@ -1,7 +1,7 @@
 import {
   AdsConsent,
-  AdsConsentStatus,
-  AdsConsentInfo,
+  type AdsConsentStatus,
+  type AdsConsentInfo,
   AdsConsentPrivacyOptionsRequirementStatus,
 } from "react-native-google-mobile-ads";
 import { logError, logInfo } from "@/utils/errorLogging";

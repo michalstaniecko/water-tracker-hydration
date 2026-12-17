@@ -1,4 +1,4 @@
-import { AdsConsentStatus } from "react-native-google-mobile-ads";
+import { type AdsConsentStatus } from "react-native-google-mobile-ads";
 
 export const CONSENT_STORAGE_KEY = "consentData";
 

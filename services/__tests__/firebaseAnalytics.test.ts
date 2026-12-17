@@ -5,8 +5,15 @@
 const analyticsInstance = { name: "analytics-instance" };
 
 function load() {
-  let service!: typeof import("../firebaseAnalytics");
-  let firebase!: Record<string, jest.Mock>;
+  let service!: typeof import("@/services/firebaseAnalytics");
+  let firebase!: Record<
+    | "getAnalytics"
+    | "logEvent"
+    | "logScreenView"
+    | "setUserProperty"
+    | "setAnalyticsCollectionEnabled",
+    jest.Mock
+  >;
   jest.isolateModules(() => {
     jest.doMock("@react-native-firebase/analytics", () => ({
       getAnalytics: jest.fn(() => analyticsInstance),
@@ -16,7 +23,7 @@ function load() {
       setAnalyticsCollectionEnabled: jest.fn().mockResolvedValue(undefined),
     }));
     firebase = require("@react-native-firebase/analytics");
-    service = require("../firebaseAnalytics");
+    service = require("@/services/firebaseAnalytics");
   });
   return { service, firebase };
 }

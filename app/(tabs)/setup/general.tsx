@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { ModalPicker } from "@/components/ui/ModalPicker";
 import { languages } from "@/config/languages";
 import InputTime from "@/components/ui/InputTime";
-import { useOnboardingStore, Status } from "@/stores/onboarding";
+import { useOnboardingStore, type Status } from "@/stores/onboarding";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { sanitizePositiveNumber } from "@/utils/validation";
 import { IS_HAPTICS_SUPPORTED } from "@/hooks/useHaptics";
@@ -27,25 +27,25 @@ export default function GeneralSettings() {
   }));
 
   const handleChangeLanguage = (languageCode: string) => {
-    setupStore.setOption(SetupOptions.LANGUAGE_CODE, languageCode);
+    void setupStore.setOption(SetupOptions.LANGUAGE_CODE, languageCode);
   };
 
   const handleStartTimeChange = (time: string) => {
-    setupStore.setOption(SetupOptions.DAY, {
+    void setupStore.setOption(SetupOptions.DAY, {
       startHour: time,
       endHour: setupStore.day.endHour,
     });
   };
 
   const handleEndTimeChange = (time: string) => {
-    setupStore.setOption(SetupOptions.DAY, {
+    void setupStore.setOption(SetupOptions.DAY, {
       startHour: setupStore.day.startHour,
       endHour: time,
     });
   };
 
   const handleChangeOnboarding = (value: string) => {
-    onboarding.setStatus(value as Status);
+    void onboarding.setStatus(value as Status);
   };
 
   const handleGlassCapacityBlur = async (value: string) => {

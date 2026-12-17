@@ -1,9 +1,7 @@
-import { useEffect } from "react";
 import { useWaterStore } from "@/stores/water";
 import { useSetupStore } from "@/stores/setup";
 import { useGamificationStore } from "@/stores/gamification";
 import { useNotificationsStore } from "@/stores/notifications";
-import { roundBy } from "@/utils/numbers";
 import { logError } from "@/utils/errorLogging";
 import { MAX_DAILY_WATER } from "@/constants/app";
 
@@ -25,7 +23,20 @@ export async function rescheduleNotificationsAfterDrink(): Promise<void> {
   }
 }
 
-export function useWater() {
+export type UseWaterResult = {
+  /** Today's Daily Intake in ml, as stored (string). */
+  water: string;
+  addWater: () => Promise<void>;
+  removeWater: () => Promise<void>;
+  /** Millilitres still needed to reach the Daily Goal; never negative. */
+  leftToDrink: number;
+  /** The Daily Goal in ml, as stored (string). */
+  minimumWater: string;
+  /** Daily Intake as a percentage of the Daily Goal, capped at 100. */
+  percentOfDailyWater: number;
+};
+
+export function useWater(): UseWaterResult {
   const waterStore = useWaterStore();
   const setupStore = useSetupStore();
   const gamificationStore = useGamificationStore();
@@ -85,10 +96,6 @@ export function useWater() {
       });
     }
   };
-
-  useEffect(() => {
-    computeLeftToDrink();
-  }, [waterStore.getTodayWater, setupStore.minimumWater]);
 
   return {
     water: waterStore.getTodayWater(),

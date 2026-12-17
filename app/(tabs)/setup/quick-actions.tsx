@@ -1,5 +1,5 @@
 import { View, Text, Pressable, ScrollView, Switch, Alert } from "react-native";
-import { useSetupStore, QuickAction } from "@/stores/setup";
+import { useSetupStore, type QuickAction } from "@/stores/setup";
 import { useTranslation } from "react-i18next";
 import Input from "@/components/ui/Input";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -62,7 +62,9 @@ export default function QuickActionsSettings() {
   };
 
   const handleAddAction = async () => {
-    if (isAtMaxActions) return;
+    if (isAtMaxActions) {
+      return;
+    }
 
     try {
       const newId = `custom-${Date.now()}`;
@@ -81,6 +83,19 @@ export default function QuickActionsSettings() {
     }
   };
 
+  const removeAction = async (id: string) => {
+    try {
+      const filtered = quickActions.filter((action) => action.id !== id);
+      await setQuickActions(filtered);
+    } catch (error) {
+      logError(error, {
+        operation: "handleRemoveAction",
+        component: "QuickActionsSettings",
+        data: { id },
+      });
+    }
+  };
+
   const handleRemoveAction = (id: string) => {
     Alert.alert(t("confirmDelete"), t("confirmDeleteQuickAction"), [
       {
@@ -90,18 +105,7 @@ export default function QuickActionsSettings() {
       {
         text: t("delete"),
         style: "destructive",
-        onPress: async () => {
-          try {
-            const filtered = quickActions.filter((action) => action.id !== id);
-            await setQuickActions(filtered);
-          } catch (error) {
-            logError(error, {
-              operation: "handleRemoveAction",
-              component: "QuickActionsSettings",
-              data: { id },
-            });
-          }
-        },
+        onPress: () => void removeAction(id),
       },
     ]);
   };

@@ -3,8 +3,11 @@ import {
   getNotificationContent,
   calculateNotificationTimes,
   calculateSmartNotificationTimes,
-  SmartScheduleParams,
-} from "../notificationService";
+  type SmartScheduleParams,
+} from "@/services/notificationService";
+
+import * as Notifications from "expo-notifications";
+import { logWarning } from "@/utils/errorLogging";
 
 // Mock expo-notifications
 jest.mock("expo-notifications", () => ({
@@ -59,9 +62,6 @@ jest.mock("@/constants/notifications", () => ({
   NOTIFICATION_ACTION_OPEN_HOME: "open_home",
   NOTIFICATION_SOUND_ENABLED: true,
 }));
-
-import * as Notifications from "expo-notifications";
-import { logWarning } from "@/utils/errorLogging";
 
 describe("NotificationService", () => {
   beforeEach(() => {
@@ -211,9 +211,9 @@ describe("NotificationService", () => {
         (t) => t.getDate() === 15 && t.getMonth() === 5,
       );
       expect(todayTimes.length).toBe(3);
-      expect(todayTimes[0].getHours()).toBe(12);
-      expect(todayTimes[1].getHours()).toBe(14);
-      expect(todayTimes[2].getHours()).toBe(16);
+      expect(todayTimes[0]!.getHours()).toBe(12);
+      expect(todayTimes[1]!.getHours()).toBe(14);
+      expect(todayTimes[2]!.getHours()).toBe(16);
     });
 
     it("should include tomorrow times starting from startHour", () => {
@@ -223,8 +223,8 @@ describe("NotificationService", () => {
         (t) => t.getDate() === 16 && t.getMonth() === 5,
       );
       expect(tomorrowTimes.length).toBe(5); // 08:00, 10:00, 12:00, 14:00, 16:00
-      expect(tomorrowTimes[0].getHours()).toBe(8);
-      expect(tomorrowTimes[0].getMinutes()).toBe(0);
+      expect(tomorrowTimes[0]!.getHours()).toBe(8);
+      expect(tomorrowTimes[0]!.getMinutes()).toBe(0);
     });
   });
 
@@ -354,7 +354,7 @@ describe("NotificationService", () => {
 
       // First notification should be anchored from 09:30 + 60 = 10:30
       expect(result.length).toBeGreaterThan(0);
-      const firstTime = result[0];
+      const firstTime = result[0]!;
       expect(firstTime.getHours()).toBe(10);
       expect(firstTime.getMinutes()).toBe(30);
     });
@@ -370,7 +370,7 @@ describe("NotificationService", () => {
       });
 
       expect(result.length).toBeGreaterThan(0);
-      const firstTime = result[0];
+      const firstTime = result[0]!;
       expect(firstTime.getHours()).toBe(11);
       expect(firstTime.getMinutes()).toBe(0);
     });
@@ -386,7 +386,7 @@ describe("NotificationService", () => {
       });
 
       expect(result.length).toBeGreaterThan(0);
-      const firstTime = result[0];
+      const firstTime = result[0]!;
       expect(firstTime.getHours()).toBe(11);
       expect(firstTime.getMinutes()).toBe(0);
     });
@@ -400,7 +400,7 @@ describe("NotificationService", () => {
 
       // Should still generate times using now as anchor
       expect(result.length).toBeGreaterThan(0);
-      const firstTime = result[0];
+      const firstTime = result[0]!;
       expect(firstTime.getHours()).toBe(11);
       expect(firstTime.getMinutes()).toBe(0);
     });
@@ -557,8 +557,8 @@ describe("NotificationService", () => {
 
       if (tomorrowTimes.length > 0) {
         // Tomorrow should start from startHour (08:00)
-        expect(tomorrowTimes[0].getHours()).toBe(8);
-        expect(tomorrowTimes[0].getMinutes()).toBe(0);
+        expect(tomorrowTimes[0]!.getHours()).toBe(8);
+        expect(tomorrowTimes[0]!.getMinutes()).toBe(0);
       }
     });
 
@@ -613,7 +613,7 @@ describe("NotificationService", () => {
       // Then 09:00, 10:00, ..., 17:00
       const todayTimes = result.filter((t) => t.getDate() === 15);
       expect(todayTimes.length).toBeGreaterThan(0);
-      expect(todayTimes[0].getHours()).toBe(8);
+      expect(todayTimes[0]!.getHours()).toBe(8);
     });
 
     // --- Interval spacing verification ---
@@ -631,12 +631,12 @@ describe("NotificationService", () => {
       const todayTimes = result.filter((t) => t.getDate() === 15);
       expect(todayTimes.length).toBeGreaterThan(0);
 
-      expect(todayTimes[0].getHours()).toBe(10);
-      expect(todayTimes[0].getMinutes()).toBe(30);
+      expect(todayTimes[0]!.getHours()).toBe(10);
+      expect(todayTimes[0]!.getMinutes()).toBe(30);
 
       if (todayTimes.length > 1) {
-        expect(todayTimes[1].getHours()).toBe(12);
-        expect(todayTimes[1].getMinutes()).toBe(0);
+        expect(todayTimes[1]!.getHours()).toBe(12);
+        expect(todayTimes[1]!.getMinutes()).toBe(0);
       }
     });
   });

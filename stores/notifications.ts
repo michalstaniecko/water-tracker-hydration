@@ -8,22 +8,21 @@ import { logError, logWarning } from "@/utils/errorLogging";
 import {
   requestPermissions as requestNotificationPermissions,
   getPermissionStatus,
-  scheduleNotifications,
   scheduleSmartNotifications,
   cancelAllNotifications,
   setupNotificationChannel,
   getScheduledNotifications,
   getNotificationContent,
-  PermissionStatus,
+  type PermissionStatus,
 } from "@/services/notificationService";
 import {
   NOTIFICATIONS_STORAGE_KEY,
   DEFAULT_REMINDER_INTERVAL,
   DEFAULT_REMINDERS_ENABLED,
   REMINDER_INTERVALS,
-  ReminderInterval,
+  type ReminderInterval,
   MAX_NOTIFICATION_OPTIONS,
-  MaxNotificationOption,
+  type MaxNotificationOption,
   DEFAULT_MAX_NOTIFICATIONS,
 } from "@/constants/notifications";
 

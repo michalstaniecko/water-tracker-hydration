@@ -15,9 +15,9 @@ import { ModalPicker } from "@/components/ui/ModalPicker";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import {
   REMINDER_INTERVALS,
-  ReminderInterval,
+  type ReminderInterval,
   MAX_NOTIFICATION_OPTIONS,
-  MaxNotificationOption,
+  type MaxNotificationOption,
 } from "@/constants/notifications";
 import { getNotificationContent } from "@/services/notificationService";
 
@@ -64,12 +64,14 @@ export default function RemindersSettings() {
       await fetchOrInitData();
       setIsInitialized(true);
     };
-    initialize();
+    void initialize();
   }, [fetchOrInitData]);
 
   const handleEnableToggle = useCallback(
     async (value: string) => {
-      if (isLoading.current) return;
+      if (isLoading.current) {
+        return;
+      }
 
       const shouldEnable = value === "on";
 
@@ -87,9 +89,9 @@ export default function RemindersSettings() {
                 text: t("openSettings"),
                 onPress: () => {
                   if (Platform.OS === "ios") {
-                    Linking.openURL("app-settings:");
+                    void Linking.openURL("app-settings:");
                   } else {
-                    Linking.openSettings();
+                    void Linking.openSettings();
                   }
                 },
               },
@@ -132,7 +134,9 @@ export default function RemindersSettings() {
 
   const handleIntervalChange = useCallback(
     async (value: string) => {
-      if (isLoading.current) return;
+      if (isLoading.current) {
+        return;
+      }
 
       const parsedValue = parseInt(value, 10);
 
@@ -168,7 +172,9 @@ export default function RemindersSettings() {
 
   const handleMaxNotificationsChange = useCallback(
     async (value: string) => {
-      if (isLoading.current) return;
+      if (isLoading.current) {
+        return;
+      }
 
       const parsedValue = parseInt(value, 10);
 

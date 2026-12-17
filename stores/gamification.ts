@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useWaterStore } from "./water";
-import { useStatisticsStore } from "./statistics";
-import { useSetupStore } from "./setup";
+import { useWaterStore } from "@/stores/water";
+import { useStatisticsStore } from "@/stores/statistics";
+import { useSetupStore } from "@/stores/setup";
 import { logError, logWarning } from "@/utils/errorLogging";
 import { triggerHapticFeedback } from "@/hooks/useHaptics";
 
@@ -183,7 +183,9 @@ export const useGamificationStore = create<GamificationStore>((set, get) => ({
       const minimumWater = parseInt(useSetupStore.getState().minimumWater);
       const todayWater = parseInt(useWaterStore.getState().getTodayWater());
 
-      if (!waterHistory) return;
+      if (!waterHistory) {
+        return;
+      }
 
       const currentAchievements = get().achievements;
       const updatedAchievements = [...currentAchievements];
@@ -236,7 +238,7 @@ export const useGamificationStore = create<GamificationStore>((set, get) => ({
       if (hasChanges) {
         // Trigger haptic feedback once for all unlocked achievements
         // (avoids multiple rapid haptics when unlocking several at once)
-        triggerHapticFeedback("notificationSuccess", hapticsEnabled);
+        void triggerHapticFeedback("notificationSuccess", hapticsEnabled);
         set({
           achievements: updatedAchievements,
           lastChecked: now,

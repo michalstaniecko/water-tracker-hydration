@@ -1,8 +1,5 @@
-import {
-  waterHistoryToCSV,
-  parseCSVToWaterHistory,
-  WaterHistoryData,
-} from "../backup";
+import { waterHistoryToCSV, parseCSVToWaterHistory } from "@/utils/backup";
+import { type HistoryRows } from "@/stores/water";
 
 describe("Backup Utils", () => {
   describe("waterHistoryToCSV", () => {
@@ -27,14 +24,14 @@ describe("Backup Utils", () => {
     });
 
     it("should handle null water data", () => {
-      const csv = waterHistoryToCSV(null as any);
+      const csv = waterHistoryToCSV(null as unknown as HistoryRows);
       expect(csv).toBe("Date,Water (ml)\n");
     });
 
     it("should handle missing water values", () => {
       const waterData = {
         "2024-01-01": { water: "2000" },
-        "2024-01-02": {} as any,
+        "2024-01-02": {} as { water: string },
       };
 
       const csv = waterHistoryToCSV(waterData);

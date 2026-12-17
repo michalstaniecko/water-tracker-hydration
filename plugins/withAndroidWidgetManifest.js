@@ -15,7 +15,9 @@ function withAndroidWidgetManifest(config) {
   return withAndroidManifest(config, (config) => {
     const manifest = config.modResults;
     const application = manifest.manifest.application?.[0];
-    if (!application) return config;
+    if (!application) {
+      return config;
+    }
 
     // --- Fix HydrationWidget receiver ---
     const receivers = application.receiver || [];

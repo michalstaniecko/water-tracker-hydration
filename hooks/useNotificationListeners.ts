@@ -7,7 +7,7 @@ import {
 } from "@/services/notificationService";
 import { NOTIFICATION_ACTION_OPEN_HOME } from "@/constants/notifications";
 
-export function useNotificationListeners() {
+export function useNotificationListeners(): void {
   const router = useRouter();
 
   // Handle notification tap - deep linking

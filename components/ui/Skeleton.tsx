@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { Animated } from "react-native";
+import type React from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { Animated, type DimensionValue } from "react-native";
 
 // Constants
 export const SKELETON_ANIMATION = {
@@ -61,7 +62,7 @@ export function SkeletonProvider({ children }: SkeletonProviderProps) {
 }
 
 type SkeletonProps = {
-  width?: number | string;
+  width?: DimensionValue;
   height?: number;
   borderRadius?: number;
   className?: string;
@@ -89,7 +90,9 @@ export function Skeleton({
 
   useEffect(() => {
     // Only create fallback animation if not using provider
-    if (context) return;
+    if (context) {
+      return;
+    }
 
     const pulse = Animated.loop(
       Animated.sequence([

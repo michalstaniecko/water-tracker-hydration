@@ -15,11 +15,19 @@ const AD_COUNTDOWN_SECONDS = 5;
 
 const adUnitId = __DEV__
   ? TestIds.INTERSTITIAL
-  : Platform.OS === "ios"
-    ? "ca-app-pub-7007354971618918/8594705309"
-    : "ca-app-pub-7007354971618918/4998330361";
+  : Platform.select({
+      ios: "ca-app-pub-7007354971618918/8594705309",
+      default: "ca-app-pub-7007354971618918/4998330361",
+    });
 
-export function useWaterInterstitial() {
+export type UseWaterInterstitialResult = {
+  /** Counts a Drink and shows the interstitial ad every AD_FREQUENCY Drinks. */
+  trackWaterAdd: () => Promise<void>;
+  /** Seconds left before the ad is shown, or null when no countdown runs. */
+  countdown: number | null;
+};
+
+export function useWaterInterstitial(): UseWaterInterstitialResult {
   const { canRequestAds, isMobileAdsInitialized } = useConsentStore();
   const adRef = useRef<InterstitialAd | null>(null);
   const loadedRef = useRef(false);
@@ -32,9 +40,12 @@ export function useWaterInterstitial() {
 
   useEffect(() => {
     return () => {
-      if (countdownIntervalRef.current)
+      if (countdownIntervalRef.current) {
         clearInterval(countdownIntervalRef.current);
-      if (adTimeoutRef.current) clearTimeout(adTimeoutRef.current);
+      }
+      if (adTimeoutRef.current) {
+        clearTimeout(adTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -54,7 +65,9 @@ export function useWaterInterstitial() {
   }, []);
 
   useEffect(() => {
-    if (!canRequestAds || !isMobileAdsInitialized) return;
+    if (!canRequestAds || !isMobileAdsInitialized) {
+      return;
+    }
 
     const ad = InterstitialAd.createForAdRequest(adUnitId, {
       requestNonPersonalizedAdsOnly: false,

@@ -3,7 +3,7 @@ import {
   syncFromWidget,
   handleWidgetAddWater,
   initializeWidgetData,
-} from "../widgetService";
+} from "@/services/widgetService";
 import { useWaterStore } from "@/stores/water";
 import { useSetupStore } from "@/stores/setup";
 import { useStatisticsStore } from "@/stores/statistics";
@@ -25,7 +25,7 @@ jest.mock("@/utils/errorLogging", () => ({
   logInfo: jest.fn(),
 }));
 jest.mock("@/plugins/i18n", () => ({
-  t: jest.fn((key: string, opts?: any) => {
+  t: jest.fn((key: string, opts?: { goal?: number }) => {
     const translations: Record<string, string> = {
       widgetGoalOf: `of ${opts?.goal}ml`,
       dayStreak: "day streak",

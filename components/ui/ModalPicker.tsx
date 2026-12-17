@@ -6,7 +6,7 @@ import { FontAwesome } from "@expo/vector-icons";
 import colors from "tailwindcss/colors";
 import {
   BottomSheetBackdrop,
-  BottomSheetBackdropProps,
+  type BottomSheetBackdropProps,
   BottomSheetModal,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
@@ -82,7 +82,7 @@ export const ModalPicker = ({
               {label}
             </Text>
             <View className={"mt-3 mb-5"}>
-              {options.map((option, index) => (
+              {options.map((option) => (
                 <Item
                   key={option.value}
                   option={{ label: option.label, value: option.value }}

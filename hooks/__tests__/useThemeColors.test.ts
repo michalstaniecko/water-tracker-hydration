@@ -1,12 +1,18 @@
 import React from "react";
 import { act, create } from "react-test-renderer";
-import { useThemeColors, LIGHT_COLORS, DARK_COLORS } from "../useThemeColors";
+import {
+  useThemeColors,
+  LIGHT_COLORS,
+  DARK_COLORS,
+} from "@/hooks/useThemeColors";
 
 jest.mock("nativewind", () => ({
   useColorScheme: jest.fn(),
 }));
 
-const { useColorScheme } = jest.requireMock("nativewind") as any;
+const { useColorScheme } = jest.requireMock("nativewind") as {
+  useColorScheme: jest.Mock;
+};
 
 function renderHookSync(hookFn: () => ReturnType<typeof useThemeColors>) {
   let result!: ReturnType<typeof useThemeColors>;

@@ -21,15 +21,15 @@ export default function HeaderAchievementBadge() {
   useEffect(() => {
     const init = async () => {
       await fetchOrInitData();
-      checkAndUnlockAchievements();
+      void checkAndUnlockAchievements();
     };
-    init();
+    void init();
   }, [fetchOrInitData, checkAndUnlockAchievements]);
 
   // Re-check achievements when water intake changes
   useEffect(() => {
     if (todayWater) {
-      checkAndUnlockAchievements();
+      void checkAndUnlockAchievements();
     }
   }, [todayWater, checkAndUnlockAchievements]);
 

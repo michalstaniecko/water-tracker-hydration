@@ -1,14 +1,13 @@
 import { useCallback, useMemo } from "react";
 import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Text,
-  TextInput,
 } from "react-native";
 import Animated, {
   Extrapolation,
   interpolate,
-  SharedValue,
+  type SharedValue,
   useAnimatedRef,
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -36,8 +35,6 @@ type PickerWheelItemProps = {
   scroll: SharedValue<number>;
   index: number;
 };
-
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 const PickerWheelItem = ({ children, scroll, index }: PickerWheelItemProps) => {
   // TODO: Replace with your own initial value
@@ -86,9 +83,13 @@ const PickerWheel = ({
   options: data,
 }: PickerWheelProps) => {
   const initialOffset = useMemo<number>(() => {
-    if (!initValue || !data.length) return 0;
+    if (!initValue || !data.length) {
+      return 0;
+    }
     const initIndex = data.findIndex((d) => d.value === initValue);
     return initIndex !== -1 ? initIndex * ITEM_HEIGHT : 0;
+    // The initial offset is computed once, on mount; later prop changes must not jump the wheel.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const animatedRef = useAnimatedRef<Animated.FlatList<Animated.View>>();
   const scroll = useSharedValue<number>(initialOffset);
@@ -104,8 +105,9 @@ const PickerWheel = ({
   ) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     const index = Math.round(offsetY / ITEM_HEIGHT);
-    if (index >= 0 && index < data.length) {
-      onValueChange?.(data[index].value);
+    const item = data[index];
+    if (item) {
+      onValueChange?.(item.value);
     }
   };
 
@@ -115,13 +117,16 @@ const PickerWheel = ({
     },
   });
 
-  const renderItem = useCallback((item: { label: string }, index: number) => {
-    return (
-      <PickerWheelItem scroll={scroll} index={index}>
-        {item ? (item.label ? item.label : "") : ""}
-      </PickerWheelItem>
-    );
-  }, []);
+  const renderItem = useCallback(
+    (item: { label: string }, index: number) => {
+      return (
+        <PickerWheelItem scroll={scroll} index={index}>
+          {item?.label ?? ""}
+        </PickerWheelItem>
+      );
+    },
+    [scroll],
+  );
 
   return (
     <Animated.FlatList

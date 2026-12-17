@@ -24,7 +24,9 @@ if (
  * scheme is applied before the splash screen is hidden (avoids a flash of
  * the wrong theme).
  */
-export function useAppliedTheme() {
+export function useAppliedTheme(): ReturnType<
+  typeof useColorScheme
+>["colorScheme"] {
   const preference = useThemeStore((state) => state.preference);
   const { colorScheme, setColorScheme } = useColorScheme();
 

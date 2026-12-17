@@ -2,14 +2,14 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ModalPicker } from "@/components/ui/ModalPicker";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import { ThemePreference, useThemeStore } from "@/stores/theme";
+import { type ThemePreference, useThemeStore } from "@/stores/theme";
 
 export default function AppearanceSettings() {
   const { t } = useTranslation("setup");
   const { preference, setPreference } = useThemeStore();
 
   const handleChangeTheme = (value: string) => {
-    setPreference(value as ThemePreference);
+    void setPreference(value as ThemePreference);
   };
 
   return (

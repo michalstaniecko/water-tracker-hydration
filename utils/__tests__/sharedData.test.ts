@@ -1,13 +1,13 @@
 import { Platform } from "react-native";
-import type { WidgetData } from "../sharedData";
+import type { WidgetData } from "@/utils/sharedData";
 
-jest.mock("../errorLogging", () => ({
+jest.mock("@/utils/errorLogging", () => ({
   logError: jest.fn(),
   logWarning: jest.fn(),
 }));
 
 // Import the mocked error logging functions for assertions
-const { logError, logWarning } = jest.requireMock("../errorLogging");
+const { logError, logWarning } = jest.requireMock("@/utils/errorLogging");
 
 const mockWidgetData: WidgetData = {
   todayWater: 1500,
@@ -20,16 +20,18 @@ const mockWidgetData: WidgetData = {
 };
 
 // Helper to load sharedData with a custom HydrationWidget mock
-function loadWithMock(mockModule: any) {
-  let result: typeof import("../sharedData");
+function loadWithMock(mockModule: Record<string, unknown> | null) {
+  let result: typeof import("@/utils/sharedData");
   jest.isolateModules(() => {
     jest.doMock("expo", () => ({
       requireOptionalNativeModule: (name: string) => {
-        if (name === "HydrationWidget") return mockModule;
+        if (name === "HydrationWidget") {
+          return mockModule;
+        }
         return null;
       },
     }));
-    result = require("../sharedData");
+    result = require("@/utils/sharedData");
   });
   return result!;
 }
@@ -39,9 +41,9 @@ describe("sharedData", () => {
   let mockReadWidgetData: jest.Mock;
   let mockReloadWidget: jest.Mock;
   let mockRefreshWidgetNative: jest.Mock;
-  let writeWidgetData: typeof import("../sharedData").writeWidgetData;
-  let readWidgetData: typeof import("../sharedData").readWidgetData;
-  let refreshWidget: typeof import("../sharedData").refreshWidget;
+  let writeWidgetData: typeof import("@/utils/sharedData").writeWidgetData;
+  let readWidgetData: typeof import("@/utils/sharedData").readWidgetData;
+  let refreshWidget: typeof import("@/utils/sharedData").refreshWidget;
   let SHARED_PREFS_NAME: string;
 
   beforeEach(() => {

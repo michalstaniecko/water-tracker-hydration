@@ -1,4 +1,4 @@
-import { roundToTen, roundBy } from "../numbers";
+import { roundToTen, roundBy } from "@/utils/numbers";
 
 describe("Numbers Utils", () => {
   describe("roundToTen", () => {

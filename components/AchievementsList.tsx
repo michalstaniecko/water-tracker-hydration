@@ -18,14 +18,14 @@ export default function AchievementsList() {
     useCallback(() => {
       const init = async () => {
         await fetchOrInitData();
-        markAchievementsSeen();
+        void markAchievementsSeen();
       };
-      init();
+      void init();
     }, [fetchOrInitData, markAchievementsSeen]),
   );
 
   useEffect(() => {
-    checkAndUnlockAchievements();
+    void checkAndUnlockAchievements();
   }, [checkAndUnlockAchievements]);
 
   const unlockedAchievements = achievements.filter((a) => a.isUnlocked);

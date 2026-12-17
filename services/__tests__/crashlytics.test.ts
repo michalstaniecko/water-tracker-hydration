@@ -5,8 +5,17 @@
 const crashlyticsInstance = { name: "crashlytics-instance" };
 
 function load() {
-  let service!: typeof import("../crashlytics");
-  let firebase!: Record<string, jest.Mock>;
+  let service!: typeof import("@/services/crashlytics");
+  let firebase!: Record<
+    | "getCrashlytics"
+    | "recordError"
+    | "log"
+    | "setAttribute"
+    | "setAttributes"
+    | "setUserId"
+    | "setCrashlyticsCollectionEnabled",
+    jest.Mock
+  >;
   jest.isolateModules(() => {
     jest.doMock("@react-native-firebase/crashlytics", () => ({
       getCrashlytics: jest.fn(() => crashlyticsInstance),
@@ -18,7 +27,7 @@ function load() {
       setCrashlyticsCollectionEnabled: jest.fn().mockResolvedValue(null),
     }));
     firebase = require("@react-native-firebase/crashlytics");
-    service = require("../crashlytics");
+    service = require("@/services/crashlytics");
   });
   return { service, firebase };
 }

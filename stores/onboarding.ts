@@ -96,7 +96,7 @@ export const useOnboardingStore = create<OnboardingStoreProps>((set, get) => ({
       // Set default status on error
       try {
         await get().setStatus("in-progress");
-      } catch (setError) {
+      } catch {
         // If even setting fails, just update the state
         set({ status: "in-progress" });
       }

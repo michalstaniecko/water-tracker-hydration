@@ -2,7 +2,7 @@
  * Error logging utility with structured error reporting and analytics integration
  */
 
-import { trackError, trackPerformance } from "./analytics";
+import { trackError, trackPerformance } from "@/utils/analytics";
 import { recordError as recordCrashlyticsError } from "@/services/crashlytics";
 
 type ErrorContext = {
@@ -10,8 +10,6 @@ type ErrorContext = {
   component?: string;
   data?: Record<string, unknown>;
 };
-
-type LogLevel = "error" | "warn" | "info";
 
 /**
  * Logs an error with context information
@@ -21,16 +19,6 @@ type LogLevel = "error" | "warn" | "info";
 export function logError(error: unknown, context: ErrorContext): void {
   const errorMessage = error instanceof Error ? error.message : String(error);
   const errorStack = error instanceof Error ? error.stack : undefined;
-
-  const logEntry = {
-    timestamp: new Date().toISOString(),
-    level: "error" as LogLevel,
-    message: errorMessage,
-    operation: context.operation,
-    component: context.component,
-    data: context.data,
-    stack: errorStack,
-  };
 
   // Log to console with structured format
   console.error(`[ERROR] ${context.operation}:`, {

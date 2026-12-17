@@ -5,7 +5,7 @@ import {
   isNonEmptyString,
   sanitizeNonNegativeNumber,
   sanitizePositiveNumber,
-} from "../validation";
+} from "@/utils/validation";
 
 describe("Validation Utils", () => {
   describe("isNonNegativeNumber", () => {

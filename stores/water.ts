@@ -6,11 +6,9 @@ import {
   isNonNegativeNumber,
 } from "@/utils/validation";
 import { logError, logWarning } from "@/utils/errorLogging";
+// Known cycle (stores <-> widgetService); see "Known debt" in CLAUDE.md.
+// eslint-disable-next-line import/no-cycle
 import { syncToWidget } from "@/services/widgetService";
-
-type Water = {
-  amount: string;
-};
 
 export type HistoryRows = {
   [date: string]: {
@@ -161,7 +159,6 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
     }
   },
   resetTodayWater: async () => {
-    const today = getToday();
     await get().setTodayWater("0");
   },
   getWater: (date) => {
@@ -179,11 +176,13 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
   },
   getSortedHistory: () => {
     const history = get().history;
-    if (!history) return [];
-    return Object.keys(history)
+    if (!history) {
+      return [];
+    }
+    return Object.entries(history)
       .reverse()
-      .map((date) => ({
-        water: history[date].water,
+      .map(([date, row]) => ({
+        water: row.water,
         date: date,
       }));
   },

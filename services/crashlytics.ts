@@ -56,7 +56,7 @@ export function recordError(
     // Set custom attributes for the error
     if (context) {
       Object.entries(context).forEach(([key, value]) => {
-        setCrashlyticsAttribute(getCrashlytics(), key, value);
+        void setCrashlyticsAttribute(getCrashlytics(), key, value);
       });
     }
 
@@ -101,7 +101,7 @@ export function setAttribute(key: string, value: string): void {
   }
 
   try {
-    setCrashlyticsAttribute(getCrashlytics(), key, value);
+    void setCrashlyticsAttribute(getCrashlytics(), key, value);
   } catch (error) {
     console.error("[Crashlytics] Failed to set attribute:", error);
   }
@@ -117,7 +117,7 @@ export function setAttributes(attributes: Record<string, string>): void {
   }
 
   try {
-    setCrashlyticsAttributes(getCrashlytics(), attributes);
+    void setCrashlyticsAttributes(getCrashlytics(), attributes);
   } catch (error) {
     console.error("[Crashlytics] Failed to set attributes:", error);
   }
@@ -133,7 +133,7 @@ export function setUserId(userId: string): void {
   }
 
   try {
-    setCrashlyticsUserId(getCrashlytics(), userId);
+    void setCrashlyticsUserId(getCrashlytics(), userId);
   } catch (error) {
     console.error("[Crashlytics] Failed to set user ID:", error);
   }

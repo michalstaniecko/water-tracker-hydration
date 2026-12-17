@@ -1,4 +1,4 @@
-import { Pressable, Text, View, LayoutChangeEvent } from "react-native";
+import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import colors from "tailwindcss/colors";
 

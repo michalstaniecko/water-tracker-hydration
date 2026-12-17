@@ -9,7 +9,7 @@ import {
   trackDataExport,
   trackPerformance,
   trackError,
-} from "../analytics";
+} from "@/utils/analytics";
 
 // Mock Firebase Analytics to prevent console pollution
 jest.mock("@/services/firebaseAnalytics", () => ({
@@ -17,12 +17,25 @@ jest.mock("@/services/firebaseAnalytics", () => ({
 }));
 
 // Mock console.log to capture analytics events
-let consoleLogs: any[] = [];
+type LoggedEvent = {
+  timestamp: string;
+  metadata: Record<string, unknown>;
+  [key: string]: unknown;
+};
+let consoleLogs: [string, LoggedEvent][] = [];
+
+function loggedEvent(index: number): LoggedEvent {
+  const entry = consoleLogs[index];
+  if (!entry) {
+    throw new Error(`No analytics event logged at index ${index}`);
+  }
+  return entry[1];
+}
 
 beforeEach(() => {
   consoleLogs = [];
   jest.spyOn(console, "log").mockImplementation((...args) => {
-    consoleLogs.push(args);
+    consoleLogs.push(args as [string, LoggedEvent]);
   });
 });
 
@@ -42,8 +55,8 @@ describe("Analytics Utility", () => {
       });
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][0]).toBe("[Analytics Event]");
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(consoleLogs[0]![0]).toBe("[Analytics Event]");
+      expect(loggedEvent(0)).toMatchObject({
         service: "firebase",
         category: "test",
         action: "test_action",
@@ -60,7 +73,7 @@ describe("Analytics Utility", () => {
       });
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "test",
         action: "test_action",
       });
@@ -72,8 +85,8 @@ describe("Analytics Utility", () => {
         action: "test_action",
       });
 
-      expect(consoleLogs[0][1]).toHaveProperty("timestamp");
-      expect(typeof consoleLogs[0][1].timestamp).toBe("string");
+      expect(loggedEvent(0)).toHaveProperty("timestamp");
+      expect(typeof loggedEvent(0).timestamp).toBe("string");
     });
   });
 
@@ -82,7 +95,7 @@ describe("Analytics Utility", () => {
       trackEngagement("button_click", { button: "export" });
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "engagement",
         action: "button_click",
         metadata: { button: "export" },
@@ -93,7 +106,7 @@ describe("Analytics Utility", () => {
       trackEngagement("page_view");
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "engagement",
         action: "page_view",
       });
@@ -105,7 +118,7 @@ describe("Analytics Utility", () => {
       trackGoalAchievement("daily_goal", 2000);
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "goals",
         action: "goal_achieved",
         label: "daily_goal",
@@ -119,7 +132,7 @@ describe("Analytics Utility", () => {
       trackDataExport("pdf", true);
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "data_export",
         action: "export_success",
         label: "pdf",
@@ -130,7 +143,7 @@ describe("Analytics Utility", () => {
       trackDataExport("csv", false);
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "data_export",
         action: "export_failed",
         label: "csv",
@@ -148,7 +161,7 @@ describe("Analytics Utility", () => {
       });
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "performance",
         action: "data_load",
         label: "success",
@@ -165,7 +178,7 @@ describe("Analytics Utility", () => {
       });
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "performance",
         action: "api_call",
         label: "failure",
@@ -180,20 +193,20 @@ describe("Analytics Utility", () => {
       trackError(error, { component: "TestComponent" });
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "errors",
         action: "error_occurred",
         label: "Test error",
       });
-      expect(consoleLogs[0][1].metadata).toHaveProperty("stack");
-      expect(consoleLogs[0][1].metadata.component).toBe("TestComponent");
+      expect(loggedEvent(0).metadata).toHaveProperty("stack");
+      expect(loggedEvent(0).metadata.component).toBe("TestComponent");
     });
 
     it("should track error with string message", () => {
       trackError("Simple error message", { operation: "test_op" });
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "errors",
         action: "error_occurred",
         label: "Simple error message",
@@ -205,7 +218,7 @@ describe("Analytics Utility", () => {
       trackError("Error without context");
 
       expect(consoleLogs.length).toBe(1);
-      expect(consoleLogs[0][1]).toMatchObject({
+      expect(loggedEvent(0)).toMatchObject({
         category: "errors",
         action: "error_occurred",
         label: "Error without context",
