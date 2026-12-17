@@ -1,0 +1,16 @@
+# Enforce Conventional Commits: <type>(<optional scope>): <summary>
+# Types: feat fix refactor perf test docs style chore build ci revert
+first_line=$(head -n 1 "$1")
+pattern='^(feat|fix|refactor|perf|test|docs|style|chore|build|ci|revert)(\([a-z0-9._/-]+\))?!?: .{1,72}$'
+
+case "$first_line" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+if ! printf '%s' "$first_line" | grep -Eq "$pattern"; then
+  echo "✖ Invalid commit message: \"$first_line\"" >&2
+  echo "  Expected: <type>(<scope>): <summary>  e.g. \"fix(widget): refresh total after midnight (#72)\"" >&2
+  echo "  Allowed types: feat fix refactor perf test docs style chore build ci revert" >&2
+  echo "  Summary: imperative mood, max 72 characters. See CLAUDE.md > Git workflow." >&2
+  exit 1
+fi

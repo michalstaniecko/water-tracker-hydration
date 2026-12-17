@@ -1,0 +1,13 @@
+# Generated / vendored
+package-lock.json
+coverage/
+dist/
+.expo/
+ios/
+android/
+modules/**/build/
+patches/
+
+# Prose and agent docs are written by hand; formatting them only creates churn.
+*.md
+.claude/

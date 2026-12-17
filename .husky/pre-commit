@@ -1,0 +1,2 @@
+# Format and lint only the staged files (fast); full checks run on pre-push and in CI.
+npx lint-staged

@@ -1,0 +1,2 @@
+# Whole-project checks that are too slow for every commit.
+npm run typecheck && npm test -- --silent
