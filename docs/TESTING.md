@@ -101,35 +101,22 @@ The project uses **GitHub Actions** for continuous integration. The workflow is 
 
 ### Workflow Jobs
 
-#### 1. Lint Job
-- **Trigger**: On push/PR to `main` or `develop` branches
-- **Actions**:
-  - Checkout code
-  - Setup Node.js 20
-  - Install dependencies
-  - Run ESLint
+Both jobs run on push and pull requests to `master` and `development` (Node.js 22).
 
-#### 2. Test Job
-- **Trigger**: On push/PR to `main` or `develop` branches
-- **Actions**:
-  - Checkout code
-  - Setup Node.js 20
-  - Install dependencies
-  - Run unit tests
-  - Generate coverage report
-  - Upload coverage as artifact (retained for 30 days)
+#### 1. Static checks
+- `npm run format:check` (Prettier)
+- `npm run lint` (ESLint, zero warnings allowed)
+- `npm run typecheck` (`tsc --noEmit`)
 
-#### 3. Integration Job
-- **Trigger**: After lint and test jobs complete
-- **Actions**:
-  - Checkout code
-  - Setup Node.js 20
-  - Install dependencies
-  - Run integration tests
+#### 2. Tests
+- `npm run test:coverage` (unit, store and integration tests)
+- Upload the coverage report as an artifact (retained for 30 days)
+
+Run the same checks locally with `npm run check`.
 
 ### Pipeline Features
 
-✅ **Automated linting** - Ensures code quality and style consistency
+✅ **Formatting, linting and type checking** - Ensures code quality and style consistency
 ✅ **Unit test execution** - Validates individual components
 ✅ **Integration testing** - Validates complete workflows
 ✅ **Coverage reporting** - Tracks test coverage metrics

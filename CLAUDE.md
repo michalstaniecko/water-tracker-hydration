@@ -1,81 +1,50 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Water Tracker Hydration: an Expo / React Native (TypeScript) app for logging daily water intake, with goals, streaks, achievements, reminders and native home-screen widgets. Domain vocabulary lives in `CONTEXT.md`; decisions in `docs/adr/`.
 
-## Build and Development Commands
+## Repository and Git workflow
+
+- Remote: `github.com/michalstaniecko/water-tracker-hydration` (GitHub Issues + `gh` CLI, see `docs/agents/issue-tracker.md`).
+- `development` is the integration branch; `master` holds releases. Branch off `development` and target it with every PR (`gh pr create --base development`). Never push to `master` directly.
+- Branch names: `feature/issue-<N>-<slug>`, `fix/issue-<N>-<slug>`, `chore/<slug>`, `docs/<slug>` (kebab-case, no issue → no number).
+- Commits: Conventional Commits, enforced by the `commit-msg` hook: `<type>(<scope>): <imperative summary> (#N)`, max 72 chars. Types: `feat fix refactor perf test docs style chore build ci revert`.
+- PRs: title in the same format as a commit; body says what and why, and `Closes #N`.
+- Do not bump the version on feature branches; `chore: bump version to X.Y.Z` is a release step.
+
+## Commands
 
 ```bash
-npm start          # Start Expo development server
-npm run android    # Run on Android device/emulator
-npm run ios        # Run on iOS device/simulator
-npm run web        # Run in browser
-
-npm test           # Run all tests
-npm test -- validation.test.ts              # Run specific test file
-npm test -- --testPathPattern=integration   # Run integration tests only
-npm run test:watch    # Run tests in watch mode
-npm run test:coverage # Generate coverage report
-
-npm run lint       # ESLint check
+npm run check        # everything CI runs: format:check, lint, typecheck, test
+npm run format       # Prettier --write (formatting is never a lint concern)
+npm run lint         # ESLint, zero warnings allowed; lint:fix autofixes
+npm run typecheck    # tsc --noEmit
+npm test -- utils/__tests__/validation.test.ts   # a single test file
 ```
 
-## Architecture Overview
+Run `npm run check` before declaring work done. Hooks: `pre-commit` formats and lints staged files, `pre-push` runs typecheck + tests, and a Claude Code hook lints each file you edit. Never bypass them (`--no-verify`) and never silence a rule without an `eslint-disable-next-line <rule>` and a comment saying why.
 
-### State Management (Zustand + AsyncStorage)
-Stores live in `stores/` (water, setup, gamification, statistics, onboarding, backup, notifications, consent).
+## Code must document itself
 
-Pattern: each store exposes `fetchOrInitData()` called from `app/_layout.tsx` on app start. Data is validated/sanitized on load and persisted immediately on update. Inspect `stores/water.ts` for the canonical pattern.
+- Model the domain in types: a named `type` for every data shape, string-literal unions or enums for closed sets, `Record<Union, …>` lookup maps instead of `if`/ternary chains. `switch` over a union must be exhaustive.
+- No `any`, no non-null `!` in app code: use `unknown` + type guards and handle `undefined` from index access.
+- Exported functions in `utils/`, `stores/`, `services/`, `hooks/` declare their return types; hooks returning objects export a `Use<Name>Result` type.
+- Names use the `CONTEXT.md` vocabulary (Daily Intake, Daily Goal, Drink, Streak…). Magic numbers become named constants in `constants/`.
+- One responsibility per module; pure logic goes to `utils/` (unit-tested), side effects to `services/`. Comments explain *why*, never *what*.
+- Imports use the `@/` alias, never relative paths. Every promise is awaited or explicitly `void`-ed.
 
-### Navigation (Expo Router)
-File-based routing in `app/`:
-- `app/_layout.tsx` — root layout, store initialization, ErrorBoundary
-- `app/(tabs)/` — bottom tabs: home (`index`), `history`, `statistics`, `achievements`, `setup`
-- `app/(tabs)/setup/` — nested stack: `index`, `general`, `backup`, `quick-actions`, `reminders`
+## Architecture in one screen
 
-### Styling
-TailwindCSS via NativeWind. Custom palette in `tailwind.config.js` (pink, blue, green, yellow, purple, orange, mint, lilac, peach, gray).
+- `app/`: expo-router screens. `app/_layout.tsx` initialises every store.
+- `stores/`: Zustand + AsyncStorage. Each store exposes `fetchOrInitData()`, validates on load and persists on every update; `stores/water.ts` is the reference.
+- `services/`: Firebase, notifications, consent/AdMob, widgets. `widgets/{ios,android}` + `modules/hydration-widget` are the native widgets (data bridge: `utils/sharedData.ts`).
+- `components/ui/`: primitives; styling only via NativeWind classes and the `tailwind.config.js` palette.
+- `i18n/<lang>/*.json`: every user-facing string goes through i18next and must be added to all 12 languages.
+- Tests: Jest (`jest-expo`), unit tests in `__tests__/` next to the source, store and integration tests in the root `__tests__/`. `utils/validation.ts` and `utils/numbers.ts` stay at 100% coverage.
 
-### Internationalization
-i18next in `i18n/`. Languages: `cs, de, en, es, fr, hr, id, it, ja, pl, pt, uk`. For namespaces and keys see `i18n/<lang>/*.json`. Language is auto-detected and overridable in settings.
+## Known debt
 
-### Key Directories
-- `utils/` — pure helpers. `validation.ts` and `numbers.ts` are kept at 100% test coverage.
-- `services/` — side-effectful integrations: Firebase Analytics/Crashlytics, notifications, widgets, consent (GDPR/AdMob).
-- `hooks/` — shared React hooks (water, lifecycle, haptics, notification listeners).
-- `components/` — feature components at root; UI primitives in `components/ui/`; sub-folders for `ads/`, `onboarding/`, `skeletons/`.
-- `widgets/{ios,android}` + `modules/hydration-widget` — native home-screen widgets and the bridging Expo module. See `utils/sharedData.ts` for the data bridge.
+- Import cycle `stores/{water,setup,statistics}` ↔ `services/widgetService` is suppressed in place; fix it by having the widget service subscribe to stores instead of stores calling it.
 
-### Notable Integrations
-- Firebase: `@react-native-firebase/{app,analytics,crashlytics}` — config in `google-services.json` / `GoogleService-Info.plist`.
-- AdMob: `react-native-google-mobile-ads` with consent flow in `services/consentService.ts` and UI in `components/ads/`.
-- Bottom sheets via `@gorhom/bottom-sheet`; charts via `react-native-gifted-charts`; PDF export via `expo-print` (see `utils/pdfExport.ts`).
+## Agent docs
 
-## Testing
-
-Jest with `jest-expo` preset. Layout:
-- Unit tests co-located in `__tests__/` next to source (`utils/__tests__`, `services/__tests__`, `hooks/__tests__`).
-- Integration tests in `__tests__/integration/`; store tests in `__tests__/stores/`.
-
-Clear Jest cache if tests behave unexpectedly: `npm test -- --clearCache`.
-
-## CI/CD
-
-GitHub Actions: `.github/workflows/ci.yml` — lint → test (with coverage) → integration. Triggers on push/PR to `main`/`develop` (note: real branches are `master`/`development` — workflow triggers may need updating).
-
-## Code Review
-
-For code review use the `code-reviewer` agent via the Task tool (`subagent_type: "code-reviewer"`).
-
-## Agent skills
-
-### Issue tracker
-
-Issues live in GitHub Issues (`michalstaniecko/water-tracker-hydration`), managed via the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Triage labels: `docs/agents/triage-labels.md`. Domain docs: `docs/agents/domain.md`. Project skills: `.claude/skills/` (`work-on-issue`, `admob`, `android-widget`, `swift-widgetkit`).

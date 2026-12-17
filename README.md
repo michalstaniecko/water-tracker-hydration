@@ -126,7 +126,10 @@ For detailed information about analytics features, see [docs/ANALYTICS.md](./doc
 - `npm test` — Run unit and integration tests
 - `npm run test:watch` — Run tests in watch mode
 - `npm run test:coverage` — Run tests with coverage report
-- `npm run lint` — Check code style and linting
+- `npm run check` — Run every CI check: formatting, lint, typecheck and tests
+- `npm run format` — Format the code with Prettier (`format:check` only verifies)
+- `npm run lint` — ESLint with zero warnings allowed (`lint:fix` autofixes)
+- `npm run typecheck` — TypeScript type check
 
 ## Testing and CI/CD
 
@@ -134,7 +137,7 @@ The project includes comprehensive testing and automated CI/CD pipelines:
 
 - **57 Unit Tests**: Testing core utilities (validation, numbers, backup, analytics)
 - **7 Integration Tests**: Testing complete workflows
-- **GitHub Actions CI**: Automated linting, testing, and coverage reporting
+- **GitHub Actions CI**: Formatting, linting, type checking, testing and coverage reporting
 - **100% Coverage**: For critical utility functions
 
 For detailed information about testing and CI/CD, see [docs/TESTING.md](./docs/TESTING.md).
