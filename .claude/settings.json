@@ -35,5 +35,19 @@
       "Bash(gh diff:*)",
       "Bash(sed:*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-edited-file.sh",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
   }
 }
