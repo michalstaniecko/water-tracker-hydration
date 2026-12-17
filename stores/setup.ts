@@ -5,7 +5,11 @@ import { DEFAULT_DATE_FORMAT } from "@/config/date";
 import * as Localization from "expo-localization";
 import { sanitizePositiveNumber, isValidTimeFormat } from "@/utils/validation";
 import { logError, logWarning } from "@/utils/errorLogging";
-import { DEFAULT_DAILY_GOAL, DEFAULT_GLASS_CAPACITY, MAX_QUICK_ACTION_AMOUNT } from "@/constants/app";
+import {
+  DEFAULT_DAILY_GOAL,
+  DEFAULT_GLASS_CAPACITY,
+  MAX_QUICK_ACTION_AMOUNT,
+} from "@/constants/app";
 import { syncToWidget } from "@/services/widgetService";
 
 export enum SetupOptions {
@@ -58,12 +62,18 @@ type SetupActions = {
   setLanguageCode: (languageCode: string) => Promise<void>;
   setHapticsEnabled: (enabled: boolean) => Promise<void>;
   getOptions: () => SetupState;
-  setOption: (option: SetupOptions, value: number | string | {} | boolean | QuickAction[]) => Promise<void>;
+  setOption: (
+    option: SetupOptions,
+    value: number | string | {} | boolean | QuickAction[],
+  ) => Promise<void>;
   reset: () => Promise<void>;
   fetchOrInitData: () => Promise<void>;
   getDayProgress: () => number;
   setQuickActions: (quickActions: QuickAction[]) => Promise<void>;
-  updateQuickAction: (id: string, updates: Partial<QuickAction>) => Promise<void>;
+  updateQuickAction: (
+    id: string,
+    updates: Partial<QuickAction>,
+  ) => Promise<void>;
 };
 
 const storageKey = "setupData";
@@ -88,39 +98,57 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
       const data = await AsyncStorage.getItem(storageKey);
       if (data !== null) {
         const parsedData = JSON.parse(data);
-        
+
         // Validate and sanitize parsed data
-        if (typeof parsedData === 'object' && parsedData !== null) {
+        if (typeof parsedData === "object" && parsedData !== null) {
           const validatedData = { ...initialState };
-          
+
           // Sanitize numeric values
           if (parsedData.glassCapacity) {
-            validatedData.glassCapacity = sanitizePositiveNumber(parsedData.glassCapacity, String(DEFAULT_GLASS_CAPACITY));
+            validatedData.glassCapacity = sanitizePositiveNumber(
+              parsedData.glassCapacity,
+              String(DEFAULT_GLASS_CAPACITY),
+            );
           }
           if (parsedData.minimumWater) {
-            validatedData.minimumWater = sanitizePositiveNumber(parsedData.minimumWater, String(DEFAULT_DAILY_GOAL));
+            validatedData.minimumWater = sanitizePositiveNumber(
+              parsedData.minimumWater,
+              String(DEFAULT_DAILY_GOAL),
+            );
           }
-          
+
           // Validate time format
-          if (parsedData.day?.startHour && isValidTimeFormat(parsedData.day.startHour)) {
+          if (
+            parsedData.day?.startHour &&
+            isValidTimeFormat(parsedData.day.startHour)
+          ) {
             validatedData.day.startHour = parsedData.day.startHour;
           }
-          if (parsedData.day?.endHour && isValidTimeFormat(parsedData.day.endHour)) {
+          if (
+            parsedData.day?.endHour &&
+            isValidTimeFormat(parsedData.day.endHour)
+          ) {
             validatedData.day.endHour = parsedData.day.endHour;
           }
-          
+
           // Validate date format
-          if (parsedData.dateFormat && typeof parsedData.dateFormat === 'string') {
+          if (
+            parsedData.dateFormat &&
+            typeof parsedData.dateFormat === "string"
+          ) {
             validatedData.dateFormat = parsedData.dateFormat;
           }
-          
+
           // Validate language code
-          if (parsedData.languageCode && typeof parsedData.languageCode === 'string') {
+          if (
+            parsedData.languageCode &&
+            typeof parsedData.languageCode === "string"
+          ) {
             validatedData.languageCode = parsedData.languageCode;
           }
 
           // Validate haptics setting (default to true if not set)
-          if (typeof parsedData.hapticsEnabled === 'boolean') {
+          if (typeof parsedData.hapticsEnabled === "boolean") {
             validatedData.hapticsEnabled = parsedData.hapticsEnabled;
           }
 
@@ -135,13 +163,13 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
             const validQuickActions = parsedData.quickActions
               .filter(
                 (action: any) =>
-                  typeof action === 'object' &&
+                  typeof action === "object" &&
                   action !== null &&
-                  typeof action.id === 'string' &&
-                  typeof action.amount === 'number' &&
-                  typeof action.labelKey === 'string' &&
+                  typeof action.id === "string" &&
+                  typeof action.amount === "number" &&
+                  typeof action.labelKey === "string" &&
                   validLabelKeys.includes(action.labelKey) &&
-                  typeof action.enabled === 'boolean'
+                  typeof action.enabled === "boolean",
               )
               .map((action: QuickAction) => ({
                 ...action,
@@ -154,9 +182,9 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
 
           set(validatedData);
         } else {
-          logWarning('Invalid setup data structure, reinitializing', {
-            operation: 'fetchOrInitData',
-            component: 'SetupStore',
+          logWarning("Invalid setup data structure, reinitializing", {
+            operation: "fetchOrInitData",
+            component: "SetupStore",
           });
           await AsyncStorage.setItem(storageKey, JSON.stringify(initialState));
           set(initialState);
@@ -167,19 +195,19 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
       }
     } catch (error) {
       logError(error, {
-        operation: 'fetchOrInitData',
-        component: 'SetupStore',
+        operation: "fetchOrInitData",
+        component: "SetupStore",
       });
-      
+
       // Set initial state on error
       set(initialState);
-      
+
       try {
         await AsyncStorage.setItem(storageKey, JSON.stringify(initialState));
       } catch (storageError) {
         logError(storageError, {
-          operation: 'fetchOrInitData - recovery',
-          component: 'SetupStore',
+          operation: "fetchOrInitData - recovery",
+          component: "SetupStore",
         });
       }
     }
@@ -196,28 +224,34 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
   setGlassCapacity: async (capacity: string) => {
     try {
       // Sanitize and persist to storage
-      const sanitized = sanitizePositiveNumber(capacity, String(DEFAULT_GLASS_CAPACITY));
+      const sanitized = sanitizePositiveNumber(
+        capacity,
+        String(DEFAULT_GLASS_CAPACITY),
+      );
       await get().setOption(SetupOptions.GLASS_CAPACITY, sanitized);
       // Sync to widget as glass capacity affects quick add button
       await syncToWidget();
     } catch (error) {
       logError(error, {
-        operation: 'setGlassCapacity',
-        component: 'SetupStore',
+        operation: "setGlassCapacity",
+        component: "SetupStore",
       });
     }
   },
   setMinimumWater: async (water: string) => {
     try {
       // Sanitize and persist to storage
-      const sanitized = sanitizePositiveNumber(water, String(DEFAULT_DAILY_GOAL));
+      const sanitized = sanitizePositiveNumber(
+        water,
+        String(DEFAULT_DAILY_GOAL),
+      );
       await get().setOption(SetupOptions.MINIMUM_WATER, sanitized);
       // Sync to widget as daily goal affects progress percentage
       await syncToWidget();
     } catch (error) {
       logError(error, {
-        operation: 'setMinimumWater',
-        component: 'SetupStore',
+        operation: "setMinimumWater",
+        component: "SetupStore",
       });
     }
   },
@@ -235,7 +269,10 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
       [SetupOptions.MINIMUM_WATER]: water,
     }));
   },
-  setOption: async (option: SetupOptions, value: number | string | {} | boolean | QuickAction[]) => {
+  setOption: async (
+    option: SetupOptions,
+    value: number | string | {} | boolean | QuickAction[],
+  ) => {
     set((state) => ({
       ...state,
       [option]: value,
@@ -245,8 +282,8 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
       await AsyncStorage.setItem(storageKey, JSON.stringify(options));
     } catch (error) {
       logError(error, {
-        operation: 'setOption',
-        component: 'SetupStore',
+        operation: "setOption",
+        component: "SetupStore",
         data: { option, value },
       });
     }
@@ -263,75 +300,76 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
       await AsyncStorage.setItem(storageKey, JSON.stringify(initialState));
     } catch (error) {
       logError(error, {
-        operation: 'reset',
-        component: 'SetupStore',
+        operation: "reset",
+        component: "SetupStore",
       });
     }
   },
   getDayProgress: () => {
     try {
       const { startHour, endHour } = get().day;
-      
+
       // Validate time formats
       if (!isValidTimeFormat(startHour) || !isValidTimeFormat(endHour)) {
-        logWarning('Invalid time format in day progress calculation', {
-          operation: 'getDayProgress',
-          component: 'SetupStore',
+        logWarning("Invalid time format in day progress calculation", {
+          operation: "getDayProgress",
+          component: "SetupStore",
           data: { startHour, endHour },
         });
         return 0;
       }
-      
+
       const endHourDate = dayjs(endHour, ["HH:mm", "H"], true);
       const startHourDate = dayjs(startHour, ["HH:mm", "H"], true);
-      
+
       if (!endHourDate.isValid() || !startHourDate.isValid()) {
-        logWarning('Invalid dayjs parsing in day progress', {
-          operation: 'getDayProgress',
-          component: 'SetupStore',
+        logWarning("Invalid dayjs parsing in day progress", {
+          operation: "getDayProgress",
+          component: "SetupStore",
           data: { startHour, endHour },
         });
         return 0;
       }
-      
+
       const endHourInMinutes = endHourDate.hour() * 60 + endHourDate.minute();
-      const startHourInMinutes = startHourDate.hour() * 60 + startHourDate.minute();
+      const startHourInMinutes =
+        startHourDate.hour() * 60 + startHourDate.minute();
       const fullDayInMinutes = endHourDate.diff(startHourDate, "minutes");
-      
+
       if (fullDayInMinutes <= 0) {
-        logWarning('Invalid day duration in progress calculation', {
-          operation: 'getDayProgress',
-          component: 'SetupStore',
+        logWarning("Invalid day duration in progress calculation", {
+          operation: "getDayProgress",
+          component: "SetupStore",
           data: { startHour, endHour, fullDayInMinutes },
         });
         return 0;
       }
-      
+
       const now = dayjs();
       const currentHour = now.hour();
       const currentMinute = now.minute();
       const currentTimeInMinutes = currentHour * 60 + currentMinute;
-      
+
       if (currentTimeInMinutes <= startHourInMinutes) {
         return 0;
       }
       if (currentTimeInMinutes >= endHourInMinutes) {
         return 100;
       }
-      
+
       const progress = Math.round(
         ((currentTimeInMinutes - startHourInMinutes) / fullDayInMinutes) * 100,
       );
-      
+
       if (!progress || progress < 0) {
         return 0;
       }
-      
+
       return Math.min(progress, 100);
     } catch (error) {
       logError(error, {
-        operation: 'getDayProgress',
-        component: 'SetupStore',
+        operation: "getDayProgress",
+        component: "SetupStore",
       });
       return 0;
     }
@@ -342,7 +380,7 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
   updateQuickAction: async (id: string, updates: Partial<QuickAction>) => {
     const currentActions = get()[SetupOptions.QUICK_ACTIONS];
     const updatedActions = currentActions.map((action) =>
-      action.id === id ? { ...action, ...updates } : action
+      action.id === id ? { ...action, ...updates } : action,
     );
     await get().setQuickActions(updatedActions);
   },

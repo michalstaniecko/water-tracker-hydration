@@ -1,15 +1,15 @@
 // Mock AsyncStorage
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
 // Mock expo-localization
-jest.mock('expo-localization', () => ({
-  getLocales: jest.fn(() => [{ languageCode: 'en' }]),
+jest.mock("expo-localization", () => ({
+  getLocales: jest.fn(() => [{ languageCode: "en" }]),
 }));
 
 // Mock Firebase Analytics (modular API)
-jest.mock('@react-native-firebase/analytics', () => ({
+jest.mock("@react-native-firebase/analytics", () => ({
   getAnalytics: jest.fn(() => ({})),
   logEvent: jest.fn(),
   logScreenView: jest.fn(),
@@ -18,7 +18,7 @@ jest.mock('@react-native-firebase/analytics', () => ({
 }));
 
 // Mock Firebase Crashlytics (modular API)
-jest.mock('@react-native-firebase/crashlytics', () => ({
+jest.mock("@react-native-firebase/crashlytics", () => ({
   getCrashlytics: jest.fn(() => ({})),
   recordError: jest.fn(),
   log: jest.fn(),

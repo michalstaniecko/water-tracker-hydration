@@ -1,7 +1,10 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getToday } from "@/utils/date";
-import { sanitizeNonNegativeNumber, isNonNegativeNumber } from "@/utils/validation";
+import {
+  sanitizeNonNegativeNumber,
+  isNonNegativeNumber,
+} from "@/utils/validation";
 import { logError, logWarning } from "@/utils/errorLogging";
 import { syncToWidget } from "@/services/widgetService";
 
@@ -41,9 +44,9 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
       const data = await AsyncStorage.getItem(storageKey);
       if (data !== null) {
         const parsedData = JSON.parse(data);
-        
+
         // Validate parsed data structure
-        if (typeof parsedData === 'object' && parsedData !== null) {
+        if (typeof parsedData === "object" && parsedData !== null) {
           // Sanitize all water values to ensure they're non-negative
           const sanitizedHistory: HistoryRows = {};
           Object.keys(parsedData).forEach((date) => {
@@ -55,11 +58,11 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
           });
           set({ history: sanitizedHistory });
         } else {
-          logWarning('Invalid data structure in storage, reinitializing', {
-            operation: 'fetchOrInitData',
-            component: 'WaterStore',
+          logWarning("Invalid data structure in storage, reinitializing", {
+            operation: "fetchOrInitData",
+            component: "WaterStore",
           });
-          throw new Error('Invalid data structure');
+          throw new Error("Invalid data structure");
         }
       } else {
         const today = getToday();
@@ -73,10 +76,10 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
       }
     } catch (error) {
       logError(error, {
-        operation: 'fetchOrInitData',
-        component: 'WaterStore',
+        operation: "fetchOrInitData",
+        component: "WaterStore",
       });
-      
+
       // Initialize with default data on error
       const today = getToday();
       const history = {
@@ -85,13 +88,13 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
         },
       };
       set({ history });
-      
+
       try {
         await AsyncStorage.setItem(storageKey, JSON.stringify(history));
       } catch (storageError) {
         logError(storageError, {
-          operation: 'fetchOrInitData - recovery',
-          component: 'WaterStore',
+          operation: "fetchOrInitData - recovery",
+          component: "WaterStore",
         });
       }
     }
@@ -100,9 +103,9 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
     try {
       // Validate input
       if (!isNonNegativeNumber(amount)) {
-        logWarning('Attempted to set negative water amount', {
-          operation: 'setWater',
-          component: 'WaterStore',
+        logWarning("Attempted to set negative water amount", {
+          operation: "setWater",
+          component: "WaterStore",
           data: { date, amount },
         });
         return;
@@ -123,8 +126,8 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
       await syncToWidget();
     } catch (error) {
       logError(error, {
-        operation: 'setWater',
-        component: 'WaterStore',
+        operation: "setWater",
+        component: "WaterStore",
         data: { date, amount },
       });
     }
@@ -141,8 +144,8 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
       }
     } catch (error) {
       logError(error, {
-        operation: 'updateStorage',
-        component: 'WaterStore',
+        operation: "updateStorage",
+        component: "WaterStore",
       });
     }
   },
@@ -152,8 +155,8 @@ export const useWaterStore = create<WaterStore>((set, get) => ({
       await AsyncStorage.removeItem(storageKey);
     } catch (error) {
       logError(error, {
-        operation: 'resetWater',
-        component: 'WaterStore',
+        operation: "resetWater",
+        component: "WaterStore",
       });
     }
   },

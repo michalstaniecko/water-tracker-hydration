@@ -8,7 +8,7 @@
  * @returns true if valid, false otherwise
  */
 export function isNonNegativeNumber(value: string | number): boolean {
-  const num = typeof value === 'string' ? parseFloat(value) : value;
+  const num = typeof value === "string" ? parseFloat(value) : value;
   return !isNaN(num) && num >= 0;
 }
 
@@ -18,7 +18,7 @@ export function isNonNegativeNumber(value: string | number): boolean {
  * @returns true if valid, false otherwise
  */
 export function isPositiveNumber(value: string | number): boolean {
-  const num = typeof value === 'string' ? parseFloat(value) : value;
+  const num = typeof value === "string" ? parseFloat(value) : value;
   return !isNaN(num) && num > 0;
 }
 
@@ -38,7 +38,7 @@ export function isValidTimeFormat(value: string): boolean {
  * @returns true if valid, false otherwise
  */
 export function isNonEmptyString(value: unknown): boolean {
-  return typeof value === 'string' && value.trim().length > 0;
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 /**
@@ -49,9 +49,9 @@ export function isNonEmptyString(value: unknown): boolean {
  */
 export function sanitizeNonNegativeNumber(
   value: string | number,
-  defaultValue: string = '0'
+  defaultValue: string = "0",
 ): string {
-  const num = typeof value === 'string' ? parseFloat(value) : value;
+  const num = typeof value === "string" ? parseFloat(value) : value;
   if (isNaN(num) || num < 0) {
     return defaultValue;
   }
@@ -66,9 +66,9 @@ export function sanitizeNonNegativeNumber(
  */
 export function sanitizePositiveNumber(
   value: string | number,
-  defaultValue: string = '1'
+  defaultValue: string = "1",
 ): string {
-  const num = typeof value === 'string' ? parseFloat(value) : value;
+  const num = typeof value === "string" ? parseFloat(value) : value;
   if (isNaN(num) || num <= 0) {
     return defaultValue;
   }

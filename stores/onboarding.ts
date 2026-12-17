@@ -36,8 +36,8 @@ export const useOnboardingStore = create<OnboardingStoreProps>((set, get) => ({
       await AsyncStorage.setItem(storageKey, JSON.stringify(status));
     } catch (error) {
       logError(error, {
-        operation: 'setStatus',
-        component: 'OnboardingStore',
+        operation: "setStatus",
+        component: "OnboardingStore",
         data: { status },
       });
     }
@@ -65,8 +65,8 @@ export const useOnboardingStore = create<OnboardingStoreProps>((set, get) => ({
       await AsyncStorage.setItem(storageKey, JSON.stringify("completed"));
     } catch (error) {
       logError(error, {
-        operation: 'setCompleted',
-        component: 'OnboardingStore',
+        operation: "setCompleted",
+        component: "OnboardingStore",
       });
     }
   },
@@ -76,7 +76,7 @@ export const useOnboardingStore = create<OnboardingStoreProps>((set, get) => ({
       const data = await AsyncStorage.getItem(storageKey);
       if (data !== null) {
         const parsedData = JSON.parse(data);
-        
+
         // Validate that the parsed data is a valid status
         if (parsedData === "completed" || parsedData === "in-progress") {
           set({ status: parsedData });
@@ -89,10 +89,10 @@ export const useOnboardingStore = create<OnboardingStoreProps>((set, get) => ({
       }
     } catch (error) {
       logError(error, {
-        operation: 'fetchOrInitData',
-        component: 'OnboardingStore',
+        operation: "fetchOrInitData",
+        component: "OnboardingStore",
       });
-      
+
       // Set default status on error
       try {
         await get().setStatus("in-progress");

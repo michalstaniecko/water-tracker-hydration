@@ -45,42 +45,42 @@ describe("triggerHapticFeedback", () => {
     it("should trigger impactLight haptic correctly", async () => {
       await triggerHapticFeedback("impactLight", true);
       expect(Haptics.impactAsync).toHaveBeenCalledWith(
-        Haptics.ImpactFeedbackStyle.Light
+        Haptics.ImpactFeedbackStyle.Light,
       );
     });
 
     it("should trigger impactMedium haptic correctly", async () => {
       await triggerHapticFeedback("impactMedium", true);
       expect(Haptics.impactAsync).toHaveBeenCalledWith(
-        Haptics.ImpactFeedbackStyle.Medium
+        Haptics.ImpactFeedbackStyle.Medium,
       );
     });
 
     it("should trigger impactHeavy haptic correctly", async () => {
       await triggerHapticFeedback("impactHeavy", true);
       expect(Haptics.impactAsync).toHaveBeenCalledWith(
-        Haptics.ImpactFeedbackStyle.Heavy
+        Haptics.ImpactFeedbackStyle.Heavy,
       );
     });
 
     it("should trigger notificationSuccess haptic correctly", async () => {
       await triggerHapticFeedback("notificationSuccess", true);
       expect(Haptics.notificationAsync).toHaveBeenCalledWith(
-        Haptics.NotificationFeedbackType.Success
+        Haptics.NotificationFeedbackType.Success,
       );
     });
 
     it("should trigger notificationWarning haptic correctly", async () => {
       await triggerHapticFeedback("notificationWarning", true);
       expect(Haptics.notificationAsync).toHaveBeenCalledWith(
-        Haptics.NotificationFeedbackType.Warning
+        Haptics.NotificationFeedbackType.Warning,
       );
     });
 
     it("should trigger notificationError haptic correctly", async () => {
       await triggerHapticFeedback("notificationError", true);
       expect(Haptics.notificationAsync).toHaveBeenCalledWith(
-        Haptics.NotificationFeedbackType.Error
+        Haptics.NotificationFeedbackType.Error,
       );
     });
 
@@ -104,7 +104,7 @@ describe("triggerHapticFeedback", () => {
     it("should default enabled to true when not provided", async () => {
       await triggerHapticFeedback("impactLight");
       expect(Haptics.impactAsync).toHaveBeenCalledWith(
-        Haptics.ImpactFeedbackStyle.Light
+        Haptics.ImpactFeedbackStyle.Light,
       );
     });
   });
@@ -137,32 +137,32 @@ describe("triggerHapticFeedback", () => {
   describe("error handling", () => {
     it("should silently fail when haptics throw an error", async () => {
       (Haptics.impactAsync as jest.Mock).mockRejectedValue(
-        new Error("Haptics error")
+        new Error("Haptics error"),
       );
 
       // Should not throw
       await expect(
-        triggerHapticFeedback("impactMedium", true)
+        triggerHapticFeedback("impactMedium", true),
       ).resolves.not.toThrow();
     });
 
     it("should silently fail for notification haptics errors", async () => {
       (Haptics.notificationAsync as jest.Mock).mockRejectedValue(
-        new Error("Notification haptics error")
+        new Error("Notification haptics error"),
       );
 
       await expect(
-        triggerHapticFeedback("notificationSuccess", true)
+        triggerHapticFeedback("notificationSuccess", true),
       ).resolves.not.toThrow();
     });
 
     it("should silently fail for selection haptics errors", async () => {
       (Haptics.selectionAsync as jest.Mock).mockRejectedValue(
-        new Error("Selection haptics error")
+        new Error("Selection haptics error"),
       );
 
       await expect(
-        triggerHapticFeedback("selection", true)
+        triggerHapticFeedback("selection", true),
       ).resolves.not.toThrow();
     });
   });
@@ -217,7 +217,7 @@ describe("triggerHapticFeedback", () => {
         expect(testCase.expectedMethod).toHaveBeenCalled();
         if (testCase.expectedArg) {
           expect(testCase.expectedMethod).toHaveBeenCalledWith(
-            testCase.expectedArg
+            testCase.expectedArg,
           );
         }
       }
@@ -307,7 +307,7 @@ describe("useHaptics hook", () => {
       await triggerHaptic("impactMedium");
 
       expect(Haptics.impactAsync).toHaveBeenCalledWith(
-        Haptics.ImpactFeedbackStyle.Medium
+        Haptics.ImpactFeedbackStyle.Medium,
       );
     });
 
@@ -364,7 +364,7 @@ describe("useHaptics hook", () => {
       const { impactLight } = useHaptics();
       await impactLight();
       expect(Haptics.impactAsync).toHaveBeenCalledWith(
-        Haptics.ImpactFeedbackStyle.Light
+        Haptics.ImpactFeedbackStyle.Light,
       );
     });
 
@@ -372,7 +372,7 @@ describe("useHaptics hook", () => {
       const { impactMedium } = useHaptics();
       await impactMedium();
       expect(Haptics.impactAsync).toHaveBeenCalledWith(
-        Haptics.ImpactFeedbackStyle.Medium
+        Haptics.ImpactFeedbackStyle.Medium,
       );
     });
 
@@ -380,7 +380,7 @@ describe("useHaptics hook", () => {
       const { impactHeavy } = useHaptics();
       await impactHeavy();
       expect(Haptics.impactAsync).toHaveBeenCalledWith(
-        Haptics.ImpactFeedbackStyle.Heavy
+        Haptics.ImpactFeedbackStyle.Heavy,
       );
     });
 
@@ -388,7 +388,7 @@ describe("useHaptics hook", () => {
       const { notificationSuccess } = useHaptics();
       await notificationSuccess();
       expect(Haptics.notificationAsync).toHaveBeenCalledWith(
-        Haptics.NotificationFeedbackType.Success
+        Haptics.NotificationFeedbackType.Success,
       );
     });
 
@@ -396,7 +396,7 @@ describe("useHaptics hook", () => {
       const { notificationWarning } = useHaptics();
       await notificationWarning();
       expect(Haptics.notificationAsync).toHaveBeenCalledWith(
-        Haptics.NotificationFeedbackType.Warning
+        Haptics.NotificationFeedbackType.Warning,
       );
     });
 
@@ -404,7 +404,7 @@ describe("useHaptics hook", () => {
       const { notificationError } = useHaptics();
       await notificationError();
       expect(Haptics.notificationAsync).toHaveBeenCalledWith(
-        Haptics.NotificationFeedbackType.Error
+        Haptics.NotificationFeedbackType.Error,
       );
     });
 
@@ -456,7 +456,7 @@ describe("useHaptics hook", () => {
 
     it("should silently fail when haptics throw an error", async () => {
       (Haptics.impactAsync as jest.Mock).mockRejectedValue(
-        new Error("Haptics error")
+        new Error("Haptics error"),
       );
 
       const { impactMedium } = useHaptics();
@@ -467,7 +467,7 @@ describe("useHaptics hook", () => {
 
     it("should silently fail for notification haptics errors", async () => {
       (Haptics.notificationAsync as jest.Mock).mockRejectedValue(
-        new Error("Notification haptics error")
+        new Error("Notification haptics error"),
       );
 
       const { notificationSuccess } = useHaptics();
@@ -477,7 +477,7 @@ describe("useHaptics hook", () => {
 
     it("should silently fail for selection haptics errors", async () => {
       (Haptics.selectionAsync as jest.Mock).mockRejectedValue(
-        new Error("Selection haptics error")
+        new Error("Selection haptics error"),
       );
 
       const { selection } = useHaptics();

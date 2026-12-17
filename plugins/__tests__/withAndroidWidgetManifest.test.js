@@ -43,8 +43,7 @@ describe("withAndroidWidgetManifest", () => {
       });
 
       const result = withAndroidWidgetManifest(config);
-      const receiver =
-        result.modResults.manifest.application[0].receiver[0];
+      const receiver = result.modResults.manifest.application[0].receiver[0];
 
       expect(receiver.$["android:exported"]).toBe("true");
     });
@@ -59,8 +58,7 @@ describe("withAndroidWidgetManifest", () => {
       });
 
       const result = withAndroidWidgetManifest(config);
-      const receiver =
-        result.modResults.manifest.application[0].receiver[0];
+      const receiver = result.modResults.manifest.application[0].receiver[0];
       const intentFilters = receiver["intent-filter"];
 
       expect(intentFilters).toHaveLength(1);
@@ -95,8 +93,7 @@ describe("withAndroidWidgetManifest", () => {
       });
 
       const result = withAndroidWidgetManifest(config);
-      const receiver =
-        result.modResults.manifest.application[0].receiver[0];
+      const receiver = result.modResults.manifest.application[0].receiver[0];
       const intentFilters = receiver["intent-filter"];
 
       expect(intentFilters).toHaveLength(1);
@@ -107,16 +104,14 @@ describe("withAndroidWidgetManifest", () => {
         receivers: [
           {
             $: {
-              "android:name":
-                "com.example.app.HydrationWidgetProvider",
+              "android:name": "com.example.app.HydrationWidgetProvider",
             },
           },
         ],
       });
 
       const result = withAndroidWidgetManifest(config);
-      const receiver =
-        result.modResults.manifest.application[0].receiver[0];
+      const receiver = result.modResults.manifest.application[0].receiver[0];
 
       expect(receiver.$["android:exported"]).toBe("true");
       expect(receiver["intent-filter"]).toHaveLength(1);
@@ -135,8 +130,7 @@ describe("withAndroidWidgetManifest", () => {
       });
 
       const result = withAndroidWidgetManifest(config);
-      const receivers =
-        result.modResults.manifest.application[0].receiver;
+      const receivers = result.modResults.manifest.application[0].receiver;
 
       // OtherReceiver should be untouched
       expect(receivers[0].$["android:exported"]).toBeUndefined();
@@ -162,8 +156,7 @@ describe("withAndroidWidgetManifest", () => {
       });
 
       const result = withAndroidWidgetManifest(config);
-      const activity =
-        result.modResults.manifest.application[0].activity[0];
+      const activity = result.modResults.manifest.application[0].activity[0];
       const intentFilters = activity["intent-filter"];
 
       expect(intentFilters).toHaveLength(1);
@@ -196,8 +189,7 @@ describe("withAndroidWidgetManifest", () => {
       });
 
       const result = withAndroidWidgetManifest(config);
-      const activity =
-        result.modResults.manifest.application[0].activity[0];
+      const activity = result.modResults.manifest.application[0].activity[0];
 
       expect(activity["intent-filter"]).toHaveLength(1);
     });
@@ -212,8 +204,7 @@ describe("withAndroidWidgetManifest", () => {
       });
 
       const result = withAndroidWidgetManifest(config);
-      const activity =
-        result.modResults.manifest.application[0].activity[0];
+      const activity = result.modResults.manifest.application[0].activity[0];
 
       expect(activity["intent-filter"]).toBeUndefined();
     });
@@ -228,8 +219,7 @@ describe("withAndroidWidgetManifest", () => {
       });
 
       const result = withAndroidWidgetManifest(config);
-      const activity =
-        result.modResults.manifest.application[0].activity[0];
+      const activity = result.modResults.manifest.application[0].activity[0];
 
       expect(activity["intent-filter"]).toBeUndefined();
     });
@@ -258,24 +248,22 @@ describe("withAndroidWidgetManifest", () => {
       // Second pass on the same mutated config
       const result = withAndroidWidgetManifest(config);
 
-      const receiver =
-        result.modResults.manifest.application[0].receiver[0];
-      const activity =
-        result.modResults.manifest.application[0].activity[0];
+      const receiver = result.modResults.manifest.application[0].receiver[0];
+      const activity = result.modResults.manifest.application[0].activity[0];
 
       // Exactly one ACTION_REFRESH intent-filter
       const refreshFilters = receiver["intent-filter"].filter((f) =>
         f.action?.some(
           (a) =>
             a.$?.["android:name"] ===
-            "website.ihumbak.hydration.ACTION_REFRESH"
-        )
+            "website.ihumbak.hydration.ACTION_REFRESH",
+        ),
       );
       expect(refreshFilters).toHaveLength(1);
 
       // Exactly one deep link intent-filter
       const deepLinkFilters = activity["intent-filter"].filter((f) =>
-        f.data?.some((d) => d.$?.["android:scheme"] === "hydration")
+        f.data?.some((d) => d.$?.["android:scheme"] === "hydration"),
       );
       expect(deepLinkFilters).toHaveLength(1);
     });
@@ -395,7 +383,7 @@ describe("withAndroidWidgetManifest", () => {
 
       expect(withAndroidManifest).toHaveBeenCalledWith(
         config,
-        expect.any(Function)
+        expect.any(Function),
       );
     });
   });

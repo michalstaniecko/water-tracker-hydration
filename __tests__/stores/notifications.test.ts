@@ -89,7 +89,7 @@ describe("NotificationsStore", () => {
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         NOTIFICATIONS_STORAGE_KEY,
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -117,7 +117,7 @@ describe("NotificationsStore", () => {
       };
 
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
-        JSON.stringify(persistedData)
+        JSON.stringify(persistedData),
       );
       (getPermissionStatus as jest.Mock).mockResolvedValue("granted");
 
@@ -137,7 +137,7 @@ describe("NotificationsStore", () => {
 
     it("should fall back to defaults for invalid data (non-object)", async () => {
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
-        JSON.stringify("not-an-object")
+        JSON.stringify("not-an-object"),
       );
 
       await useNotificationsStore.getState().fetchOrInitData();
@@ -151,7 +151,7 @@ describe("NotificationsStore", () => {
         expect.objectContaining({
           operation: "fetchOrInitData",
           component: "NotificationsStore",
-        })
+        }),
       );
     });
 
@@ -165,7 +165,7 @@ describe("NotificationsStore", () => {
       };
 
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
-        JSON.stringify(invalidData)
+        JSON.stringify(invalidData),
       );
 
       await useNotificationsStore.getState().fetchOrInitData();
@@ -189,7 +189,7 @@ describe("NotificationsStore", () => {
       };
 
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
-        JSON.stringify(oldVersionData)
+        JSON.stringify(oldVersionData),
       );
 
       await useNotificationsStore.getState().fetchOrInitData();
@@ -207,9 +207,7 @@ describe("NotificationsStore", () => {
     });
 
     it("should fall back to defaults and log error on JSON parse failure", async () => {
-      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
-        "{{invalid-json}}"
-      );
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue("{{invalid-json}}");
 
       await useNotificationsStore.getState().fetchOrInitData();
 
@@ -221,7 +219,7 @@ describe("NotificationsStore", () => {
         expect.objectContaining({
           operation: "fetchOrInitData",
           component: "NotificationsStore",
-        })
+        }),
       );
     });
   });
@@ -241,7 +239,7 @@ describe("NotificationsStore", () => {
       await useNotificationsStore.getState().onWaterDrunk("08:00", "22:00");
 
       expect(useNotificationsStore.getState().notificationsSinceLastDrink).toBe(
-        0
+        0,
       );
     });
 
@@ -261,7 +259,7 @@ describe("NotificationsStore", () => {
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         NOTIFICATIONS_STORAGE_KEY,
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -290,7 +288,7 @@ describe("NotificationsStore", () => {
           notificationsSinceLastDrink: 0,
           title: "Test",
           body: "Test body",
-        })
+        }),
       );
 
       expect(useNotificationsStore.getState().scheduledCount).toBe(2);
@@ -342,7 +340,7 @@ describe("NotificationsStore", () => {
       useNotificationsStore.getState().onNotificationReceived();
 
       expect(useNotificationsStore.getState().notificationsSinceLastDrink).toBe(
-        1
+        1,
       );
     });
 
@@ -352,7 +350,7 @@ describe("NotificationsStore", () => {
       useNotificationsStore.getState().onNotificationReceived();
 
       expect(useNotificationsStore.getState().notificationsSinceLastDrink).toBe(
-        6
+        6,
       );
     });
 
@@ -364,7 +362,7 @@ describe("NotificationsStore", () => {
       // Fire-and-forget persist -- setItem is called asynchronously
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         NOTIFICATIONS_STORAGE_KEY,
-        expect.any(String)
+        expect.any(String),
       );
     });
   });
@@ -408,12 +406,12 @@ describe("NotificationsStore", () => {
       // The key fix: cancelReminders must persist state via AsyncStorage.setItem
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         NOTIFICATIONS_STORAGE_KEY,
-        expect.any(String)
+        expect.any(String),
       );
 
       // Verify persisted data reflects cleared scheduling state
       const persistedCall = (AsyncStorage.setItem as jest.Mock).mock.calls.find(
-        (call) => call[0] === NOTIFICATIONS_STORAGE_KEY
+        (call) => call[0] === NOTIFICATIONS_STORAGE_KEY,
       );
       expect(persistedCall).toBeDefined();
       const persistedData = JSON.parse(persistedCall![1]);
@@ -472,7 +470,7 @@ describe("NotificationsStore", () => {
             previousCount: 0,
             correctedCount: 2,
           }),
-        })
+        }),
       );
     });
 
@@ -483,15 +481,13 @@ describe("NotificationsStore", () => {
         notificationsSinceLastDrink: 0,
       });
 
-      (getScheduledNotifications as jest.Mock).mockResolvedValue([
-        { id: "1" },
-      ]);
+      (getScheduledNotifications as jest.Mock).mockResolvedValue([{ id: "1" }]);
 
       await useNotificationsStore.getState().correctNotificationCount();
 
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         NOTIFICATIONS_STORAGE_KEY,
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -512,7 +508,7 @@ describe("NotificationsStore", () => {
       await useNotificationsStore.getState().correctNotificationCount();
 
       expect(useNotificationsStore.getState().notificationsSinceLastDrink).toBe(
-        0
+        0,
       );
       expect(logWarning).not.toHaveBeenCalled();
       expect(AsyncStorage.setItem).not.toHaveBeenCalled();

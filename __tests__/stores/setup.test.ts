@@ -19,7 +19,7 @@ describe("SetupStore - Input Field Behavior", () => {
 
     // Reset store state
     await useSetupStore.getState().reset();
-    
+
     // Clear mocks again after reset (since reset calls setItem)
     jest.clearAllMocks();
   });
@@ -33,13 +33,17 @@ describe("SetupStore - Input Field Behavior", () => {
 
     it("should sanitize empty string to default", async () => {
       await useSetupStore.getState().setMinimumWater("");
-      expect(useSetupStore.getState().minimumWater).toBe(String(DEFAULT_DAILY_GOAL));
+      expect(useSetupStore.getState().minimumWater).toBe(
+        String(DEFAULT_DAILY_GOAL),
+      );
       expect(AsyncStorage.setItem).toHaveBeenCalled();
     });
 
     it("should sanitize invalid values to default", async () => {
       await useSetupStore.getState().setMinimumWater("0");
-      expect(useSetupStore.getState().minimumWater).toBe(String(DEFAULT_DAILY_GOAL));
+      expect(useSetupStore.getState().minimumWater).toBe(
+        String(DEFAULT_DAILY_GOAL),
+      );
       expect(AsyncStorage.setItem).toHaveBeenCalled();
     });
   });
@@ -48,7 +52,9 @@ describe("SetupStore - Input Field Behavior", () => {
     it("should allow empty string during editing without persisting", () => {
       // Set initial value
       useSetupStore.getState().setMinimumWaterTemp(String(DEFAULT_DAILY_GOAL));
-      expect(useSetupStore.getState().minimumWater).toBe(String(DEFAULT_DAILY_GOAL));
+      expect(useSetupStore.getState().minimumWater).toBe(
+        String(DEFAULT_DAILY_GOAL),
+      );
 
       // Clear the field (empty string)
       useSetupStore.getState().setMinimumWaterTemp("");
@@ -87,7 +93,9 @@ describe("SetupStore - Input Field Behavior", () => {
 
     it("should sanitize empty string to default", async () => {
       await useSetupStore.getState().setGlassCapacity("");
-      expect(useSetupStore.getState().glassCapacity).toBe(String(DEFAULT_GLASS_CAPACITY));
+      expect(useSetupStore.getState().glassCapacity).toBe(
+        String(DEFAULT_GLASS_CAPACITY),
+      );
       expect(AsyncStorage.setItem).toHaveBeenCalled();
     });
   });
@@ -95,8 +103,12 @@ describe("SetupStore - Input Field Behavior", () => {
   describe("setGlassCapacityTemp", () => {
     it("should allow empty string during editing without persisting", () => {
       // Set initial value
-      useSetupStore.getState().setGlassCapacityTemp(String(DEFAULT_GLASS_CAPACITY));
-      expect(useSetupStore.getState().glassCapacity).toBe(String(DEFAULT_GLASS_CAPACITY));
+      useSetupStore
+        .getState()
+        .setGlassCapacityTemp(String(DEFAULT_GLASS_CAPACITY));
+      expect(useSetupStore.getState().glassCapacity).toBe(
+        String(DEFAULT_GLASS_CAPACITY),
+      );
 
       // Clear the field (empty string)
       useSetupStore.getState().setGlassCapacityTemp("");
@@ -137,13 +149,15 @@ describe("SetupStore - Input Field Behavior", () => {
       };
 
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
-        JSON.stringify(invalidData)
+        JSON.stringify(invalidData),
       );
 
       await useSetupStore.getState().fetchOrInitData();
 
       // Should use default value for invalid data
-      expect(useSetupStore.getState().minimumWater).toBe(String(DEFAULT_DAILY_GOAL));
+      expect(useSetupStore.getState().minimumWater).toBe(
+        String(DEFAULT_DAILY_GOAL),
+      );
     });
 
     it("should sanitize invalid glassCapacity from storage", async () => {
@@ -159,13 +173,15 @@ describe("SetupStore - Input Field Behavior", () => {
       };
 
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
-        JSON.stringify(invalidData)
+        JSON.stringify(invalidData),
       );
 
       await useSetupStore.getState().fetchOrInitData();
 
       // Should use default value for invalid data
-      expect(useSetupStore.getState().glassCapacity).toBe(String(DEFAULT_GLASS_CAPACITY));
+      expect(useSetupStore.getState().glassCapacity).toBe(
+        String(DEFAULT_GLASS_CAPACITY),
+      );
     });
 
     it("should keep valid values from storage", async () => {
@@ -181,7 +197,7 @@ describe("SetupStore - Input Field Behavior", () => {
       };
 
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
-        JSON.stringify(validData)
+        JSON.stringify(validData),
       );
 
       await useSetupStore.getState().fetchOrInitData();

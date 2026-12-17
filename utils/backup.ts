@@ -27,7 +27,7 @@ const BACKUP_VERSION = "1.0.0";
 
 // Possible date formats that might be in imported backup files
 const POSSIBLE_DATE_FORMATS = [
-  "YYYY-MM-DD",     // ISO format (most common in manual backups)
+  "YYYY-MM-DD", // ISO format (most common in manual backups)
   DEFAULT_DATE_FORMAT, // DD/MM/YYYY (app's internal format)
   "MM/DD/YYYY",
   "DD/M/YYYY",
@@ -44,11 +44,11 @@ function normalizeWaterDataDates(waterData: HistoryRows): HistoryRows {
   }
 
   const normalized: HistoryRows = {};
-  
+
   Object.entries(waterData).forEach(([date, data]) => {
     // Try to parse the date with various formats
     let parsedDate = null;
-    
+
     for (const format of POSSIBLE_DATE_FORMATS) {
       const parsed = dayjs(date, format, true);
       if (parsed.isValid()) {
@@ -56,7 +56,7 @@ function normalizeWaterDataDates(waterData: HistoryRows): HistoryRows {
         break;
       }
     }
-    
+
     if (parsedDate && parsedDate.isValid()) {
       // Convert to app's internal format
       const normalizedDate = parsedDate.format(DEFAULT_DATE_FORMAT);
@@ -64,15 +64,18 @@ function normalizeWaterDataDates(waterData: HistoryRows): HistoryRows {
     } else {
       // If we can't parse it, keep the original date
       // This prevents data loss for edge cases
-      logWarning("Could not parse date during normalization, keeping original", {
-        operation: "normalizeWaterDataDates",
-        component: "BackupUtility",
-        data: { date },
-      });
+      logWarning(
+        "Could not parse date during normalization, keeping original",
+        {
+          operation: "normalizeWaterDataDates",
+          component: "BackupUtility",
+          data: { date },
+        },
+      );
       normalized[date] = data;
     }
   });
-  
+
   return normalized;
 }
 
@@ -123,7 +126,10 @@ export async function restoreBackup(backup: BackupData): Promise<boolean> {
     if (backup.waterData) {
       // Normalize dates to app's internal format before saving
       const normalizedWaterData = normalizeWaterDataDates(backup.waterData);
-      await AsyncStorage.setItem("waterData", JSON.stringify(normalizedWaterData));
+      await AsyncStorage.setItem(
+        "waterData",
+        JSON.stringify(normalizedWaterData),
+      );
     }
     if (backup.setupData) {
       await AsyncStorage.setItem("setupData", JSON.stringify(backup.setupData));
@@ -131,13 +137,13 @@ export async function restoreBackup(backup: BackupData): Promise<boolean> {
     if (backup.gamificationData) {
       await AsyncStorage.setItem(
         "gamificationData",
-        JSON.stringify(backup.gamificationData)
+        JSON.stringify(backup.gamificationData),
       );
     }
     if (backup.onboardingData) {
       await AsyncStorage.setItem(
         "onboardingData",
-        JSON.stringify(backup.onboardingData)
+        JSON.stringify(backup.onboardingData),
       );
     }
 
@@ -228,12 +234,12 @@ export function parseCSVToWaterHistory(csvContent: string): WaterHistoryData {
       if (date && amount) {
         // Try to parse date with various formats
         let parsedDate = null;
-        
+
         // First check if it's YYYY-MM-DD (common in CSV)
         if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
           parsedDate = dayjs(date, "YYYY-MM-DD", true);
         }
-        
+
         // If not, try other formats
         if (!parsedDate || !parsedDate.isValid()) {
           for (const format of POSSIBLE_DATE_FORMATS) {
@@ -244,7 +250,7 @@ export function parseCSVToWaterHistory(csvContent: string): WaterHistoryData {
             }
           }
         }
-        
+
         if (parsedDate && parsedDate.isValid()) {
           // Sanitize the amount to ensure it's a valid non-negative number
           const sanitizedAmount = sanitizeNonNegativeNumber(amount);

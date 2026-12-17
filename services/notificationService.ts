@@ -136,7 +136,7 @@ export async function setupNotificationChannel(): Promise<void> {
 export function calculateNotificationTimes(
   intervalMinutes: number,
   startHour: string,
-  endHour: string
+  endHour: string,
 ): Date[] {
   if (!isValidTimeFormat(startHour) || !isValidTimeFormat(endHour)) {
     logWarning("Invalid time format for notification scheduling", {
@@ -159,11 +159,14 @@ export function calculateNotificationTimes(
 
   // Handle overnight schedule edge case (e.g., endHour < startHour like 22:00 to 06:00)
   if (endMinutes <= startMinutes) {
-    logWarning("Overnight schedule detected - end hour is before or equal to start hour. Notifications will not be scheduled for overnight periods.", {
-      operation: "calculateNotificationTimes",
-      component: "NotificationService",
-      data: { startHour, endHour, startMinutes, endMinutes },
-    });
+    logWarning(
+      "Overnight schedule detected - end hour is before or equal to start hour. Notifications will not be scheduled for overnight periods.",
+      {
+        operation: "calculateNotificationTimes",
+        component: "NotificationService",
+        data: { startHour, endHour, startMinutes, endMinutes },
+      },
+    );
     return [];
   }
 
@@ -180,7 +183,7 @@ export function calculateNotificationTimes(
       if (nowMinutes >= startMinutes) {
         // Find next interval time after now
         const intervalsSinceStart = Math.ceil(
-          (nowMinutes - startMinutes) / intervalMinutes
+          (nowMinutes - startMinutes) / intervalMinutes,
         );
         currentMinutes = startMinutes + intervalsSinceStart * intervalMinutes;
       }
@@ -218,7 +221,7 @@ export interface SmartScheduleParams {
  * Respects activity hours and max notification limits.
  */
 export function calculateSmartNotificationTimes(
-  params: SmartScheduleParams
+  params: SmartScheduleParams,
 ): Date[] {
   const {
     intervalMinutes,
@@ -318,10 +321,7 @@ export function calculateSmartNotificationTimes(
       while (currentMinutes < endMinutes && times.length < remaining) {
         const hours = Math.floor(currentMinutes / 60);
         const minutes = currentMinutes % 60;
-        const notificationTime = baseDate
-          .hour(hours)
-          .minute(minutes)
-          .toDate();
+        const notificationTime = baseDate.hour(hours).minute(minutes).toDate();
 
         if (notificationTime > new Date()) {
           times.push(notificationTime);
@@ -340,7 +340,7 @@ export function calculateSmartNotificationTimes(
  * Returns the count of scheduled notifications.
  */
 export async function scheduleSmartNotifications(
-  params: SmartScheduleParams & { title: string; body: string }
+  params: SmartScheduleParams & { title: string; body: string },
 ): Promise<{ ids: string[]; count: number }> {
   try {
     await cancelAllNotifications();
@@ -392,7 +392,7 @@ export async function scheduleSmartNotifications(
  * Schedules recurring notifications within activity hours
  */
 export async function scheduleNotifications(
-  params: NotificationScheduleParams
+  params: NotificationScheduleParams,
 ): Promise<string[]> {
   try {
     // Cancel existing notifications first
@@ -401,7 +401,7 @@ export async function scheduleNotifications(
     const times = calculateNotificationTimes(
       params.intervalMinutes,
       params.startHour,
-      params.endHour
+      params.endHour,
     );
 
     const notificationIds: string[] = [];
@@ -429,7 +429,10 @@ export async function scheduleNotifications(
     logInfo("Notifications scheduled", {
       operation: "scheduleNotifications",
       component: "NotificationService",
-      data: { count: notificationIds.length, intervalMinutes: params.intervalMinutes },
+      data: {
+        count: notificationIds.length,
+        intervalMinutes: params.intervalMinutes,
+      },
     });
 
     return notificationIds;
@@ -482,7 +485,7 @@ export async function getScheduledNotifications(): Promise<
  * Adds listener for notification responses (when user taps notification)
  */
 export function addNotificationResponseListener(
-  callback: (response: Notifications.NotificationResponse) => void
+  callback: (response: Notifications.NotificationResponse) => void,
 ): Notifications.EventSubscription {
   return Notifications.addNotificationResponseReceivedListener(callback);
 }
@@ -491,7 +494,7 @@ export function addNotificationResponseListener(
  * Adds listener for received notifications (when notification arrives)
  */
 export function addNotificationReceivedListener(
-  callback: (notification: Notifications.Notification) => void
+  callback: (notification: Notifications.Notification) => void,
 ): Notifications.EventSubscription {
   return Notifications.addNotificationReceivedListener(callback);
 }

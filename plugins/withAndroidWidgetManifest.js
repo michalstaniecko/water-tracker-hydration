@@ -31,8 +31,8 @@ function withAndroidWidgetManifest(config) {
           filter.action?.some(
             (a) =>
               a.$?.["android:name"] ===
-              "website.ihumbak.hydration.ACTION_REFRESH"
-          )
+              "website.ihumbak.hydration.ACTION_REFRESH",
+          ),
         );
 
         if (!hasRefresh) {
@@ -40,8 +40,7 @@ function withAndroidWidgetManifest(config) {
             action: [
               {
                 $: {
-                  "android:name":
-                    "website.ihumbak.hydration.ACTION_REFRESH",
+                  "android:name": "website.ihumbak.hydration.ACTION_REFRESH",
                 },
               },
             ],
@@ -58,16 +57,12 @@ function withAndroidWidgetManifest(config) {
       if (name === ".MainActivity") {
         const intentFilters = activity["intent-filter"] || [];
         const hasDeepLink = intentFilters.some((filter) =>
-          filter.data?.some(
-            (d) => d.$?.["android:scheme"] === "hydration"
-          )
+          filter.data?.some((d) => d.$?.["android:scheme"] === "hydration"),
         );
 
         if (!hasDeepLink) {
           intentFilters.push({
-            action: [
-              { $: { "android:name": "android.intent.action.VIEW" } },
-            ],
+            action: [{ $: { "android:name": "android.intent.action.VIEW" } }],
             category: [
               { $: { "android:name": "android.intent.category.DEFAULT" } },
               {

@@ -21,7 +21,7 @@ let isAnalyticsEnabled = false;
  * @param canRequestAds - Whether user has consented to analytics/ads
  */
 export async function initializeFirebaseAnalytics(
-  canRequestAds: boolean
+  canRequestAds: boolean,
 ): Promise<void> {
   try {
     isAnalyticsEnabled = canRequestAds;
@@ -29,7 +29,7 @@ export async function initializeFirebaseAnalytics(
 
     if (__DEV__) {
       console.log(
-        `[Firebase Analytics] Collection ${canRequestAds ? "enabled" : "disabled"}`
+        `[Firebase Analytics] Collection ${canRequestAds ? "enabled" : "disabled"}`,
       );
     }
   } catch (error) {
@@ -70,7 +70,11 @@ export async function logFirebaseEvent(event: AnalyticsEvent): Promise<void> {
     logEvent(getAnalytics(), event.action, params);
 
     if (__DEV__) {
-      console.log("[Firebase Analytics] Event dispatched:", event.action, params);
+      console.log(
+        "[Firebase Analytics] Event dispatched:",
+        event.action,
+        params,
+      );
     }
   } catch (error) {
     console.error("[Firebase Analytics] Error logging event:", error);
@@ -84,7 +88,7 @@ export async function logFirebaseEvent(event: AnalyticsEvent): Promise<void> {
  */
 export async function logScreenView(
   screenName: string,
-  screenClass?: string
+  screenClass?: string,
 ): Promise<void> {
   if (!isAnalyticsEnabled) {
     return;
@@ -109,7 +113,7 @@ export async function logScreenView(
  * @param properties - Key-value pairs of user properties
  */
 export async function setUserProperties(
-  properties: Record<string, string | null>
+  properties: Record<string, string | null>,
 ): Promise<void> {
   if (!isAnalyticsEnabled) {
     return;

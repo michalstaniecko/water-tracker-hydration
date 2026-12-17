@@ -75,15 +75,26 @@ describe("withPodsDeploymentTarget", () => {
       return r.stdout.trim();
     };
 
-    run("raises only below-target values, compares numerically, skips non-versions", () => {
-      expect(
-        execute(["15.1"], ["9.0", "13.4", "15.1", "16.2", "9.10", '$(inherited)', null]),
-      ).toBe('"15.1","15.1","15.1","16.2","15.1","$(inherited)","15.1"');
-    });
+    run(
+      "raises only below-target values, compares numerically, skips non-versions",
+      () => {
+        expect(
+          execute(
+            ["15.1"],
+            ["9.0", "13.4", "15.1", "16.2", "9.10", "$(inherited)", null],
+          ),
+        ).toBe('"15.1","15.1","15.1","16.2","15.1","$(inherited)","15.1"');
+      },
+    );
 
-    run("uses the minimum of several aggregate targets (never raises above the lowest consumer)", () => {
-      expect(execute(["16.2", "15.1"], ["12.0", "15.5"])).toBe('"15.1","15.5"');
-    });
+    run(
+      "uses the minimum of several aggregate targets (never raises above the lowest consumer)",
+      () => {
+        expect(execute(["16.2", "15.1"], ["12.0", "15.5"])).toBe(
+          '"15.1","15.5"',
+        );
+      },
+    );
 
     run("does nothing without aggregate targets", () => {
       expect(execute([], ["12.0"])).toBe('"12.0"');
@@ -95,7 +106,9 @@ describe("withPodsDeploymentTarget", () => {
       /Could not find "post_install do \|installer\|"/,
     );
     expect(() =>
-      withPodsDeploymentTarget({ modResults: { contents: "target 'App' do\nend\n" } }),
+      withPodsDeploymentTarget({
+        modResults: { contents: "target 'App' do\nend\n" },
+      }),
     ).toThrow(/withPodsDeploymentTarget/);
   });
 });

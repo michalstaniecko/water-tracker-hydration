@@ -235,7 +235,10 @@ describe("useWaterInterstitial — persistent counter", () => {
       await result.trackWaterAdd();
     });
 
-    expect(AsyncStorage.setItem).toHaveBeenLastCalledWith("waterAddCount", "10");
+    expect(AsyncStorage.setItem).toHaveBeenLastCalledWith(
+      "waterAddCount",
+      "10",
+    );
   });
 
   it("preloads the next ad after it is closed", () => {

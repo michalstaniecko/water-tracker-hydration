@@ -35,7 +35,8 @@ export const DEFAULT_QUICK_ACTION_AMOUNT = 200;
  * Options range from MIN_GLASS_CAPACITY to MAX_GLASS_CAPACITY with GLASS_STEP increments.
  */
 export const generateGlassCapacityOptions = (): PickerOption[] => {
-  const count = Math.floor((MAX_GLASS_CAPACITY - MIN_GLASS_CAPACITY) / GLASS_STEP) + 1;
+  const count =
+    Math.floor((MAX_GLASS_CAPACITY - MIN_GLASS_CAPACITY) / GLASS_STEP) + 1;
   return Array.from({ length: count }, (_, i) => {
     const value = MIN_GLASS_CAPACITY + i * GLASS_STEP;
     return {

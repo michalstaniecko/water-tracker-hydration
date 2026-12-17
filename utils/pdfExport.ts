@@ -1,18 +1,18 @@
 /**
  * PDF Export Utility
- * 
+ *
  * Provides PDF generation for reports and statistics.
  * Uses expo-print for cross-platform PDF creation.
  */
 
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
-import dayjs from '@/plugins/dayjs';
-import { PeriodStats, DailyStats } from '@/stores/statistics';
-import { logError } from './errorLogging';
-import { trackDataExport } from './analytics';
+import * as Print from "expo-print";
+import * as Sharing from "expo-sharing";
+import dayjs from "@/plugins/dayjs";
+import { PeriodStats, DailyStats } from "@/stores/statistics";
+import { logError } from "./errorLogging";
+import { trackDataExport } from "./analytics";
 
-export type ReportType = 'weekly' | 'monthly' | 'custom';
+export type ReportType = "weekly" | "monthly" | "custom";
 
 export type ReportData = {
   type: ReportType;
@@ -32,15 +32,15 @@ function generateReportHTML(data: ReportData): string {
   const chartBars = stats.dailyData
     .map((day: DailyStats) => {
       const height = Math.min((day.percentage / 100) * 150, 150);
-      const color = day.percentage >= 100 ? '#10b981' : '#2680eb';
+      const color = day.percentage >= 100 ? "#10b981" : "#2680eb";
       return `
         <div style="display: inline-block; margin: 0 4px; vertical-align: bottom;">
           <div style="width: 20px; height: ${height}px; background-color: ${color}; border-radius: 2px;"></div>
-          <div style="font-size: 8px; text-align: center; margin-top: 4px;">${dayjs(day.date).format('DD/MM')}</div>
+          <div style="font-size: 8px; text-align: center; margin-top: 4px;">${dayjs(day.date).format("DD/MM")}</div>
         </div>
       `;
     })
-    .join('');
+    .join("");
 
   return `
     <!DOCTYPE html>
@@ -124,7 +124,7 @@ function generateReportHTML(data: ReportData): string {
           <h1>Water Intake Report</h1>
           <div class="info">Report Type: ${type.charAt(0).toUpperCase() + type.slice(1)}</div>
           <div class="info">Period: ${period}</div>
-          <div class="info">Generated: ${dayjs(generatedDate).format('DD/MM/YYYY HH:mm')}</div>
+          <div class="info">Generated: ${dayjs(generatedDate).format("DD/MM/YYYY HH:mm")}</div>
           <div class="info">Daily Goal: ${minimumWater}ml</div>
         </div>
 
@@ -171,7 +171,7 @@ function generateReportHTML(data: ReportData): string {
  */
 export async function exportReportToPDF(data: ReportData): Promise<boolean> {
   const startTime = Date.now();
-  
+
   try {
     // Generate HTML content
     const html = generateReportHTML(data);
@@ -186,24 +186,24 @@ export async function exportReportToPDF(data: ReportData): Promise<boolean> {
     const canShare = await Sharing.isAvailableAsync();
     if (canShare) {
       await Sharing.shareAsync(uri, {
-        mimeType: 'application/pdf',
-        dialogTitle: 'Export Water Intake Report',
-        UTI: 'com.adobe.pdf',
+        mimeType: "application/pdf",
+        dialogTitle: "Export Water Intake Report",
+        UTI: "com.adobe.pdf",
       });
     }
 
     const duration = Date.now() - startTime;
-    trackDataExport('pdf', true);
-    
+    trackDataExport("pdf", true);
+
     return true;
   } catch (error) {
     logError(error, {
-      operation: 'exportReportToPDF',
-      component: 'PDFExport',
+      operation: "exportReportToPDF",
+      component: "PDFExport",
       data: { reportType: data.type },
     });
-    
-    trackDataExport('pdf', false);
+
+    trackDataExport("pdf", false);
     return false;
   }
 }
@@ -213,11 +213,11 @@ export async function exportReportToPDF(data: ReportData): Promise<boolean> {
  */
 export async function exportMonthlyReport(
   stats: PeriodStats,
-  minimumWater: number
+  minimumWater: number,
 ): Promise<boolean> {
   const reportData: ReportData = {
-    type: 'monthly',
-    period: `${dayjs().subtract(29, 'days').format('DD/MM/YYYY')} - ${dayjs().format('DD/MM/YYYY')}`,
+    type: "monthly",
+    period: `${dayjs().subtract(29, "days").format("DD/MM/YYYY")} - ${dayjs().format("DD/MM/YYYY")}`,
     stats,
     generatedDate: new Date().toISOString(),
     minimumWater,
@@ -231,11 +231,11 @@ export async function exportMonthlyReport(
  */
 export async function exportWeeklyReport(
   stats: PeriodStats,
-  minimumWater: number
+  minimumWater: number,
 ): Promise<boolean> {
   const reportData: ReportData = {
-    type: 'weekly',
-    period: `${dayjs().subtract(6, 'days').format('DD/MM/YYYY')} - ${dayjs().format('DD/MM/YYYY')}`,
+    type: "weekly",
+    period: `${dayjs().subtract(6, "days").format("DD/MM/YYYY")} - ${dayjs().format("DD/MM/YYYY")}`,
     stats,
     generatedDate: new Date().toISOString(),
     minimumWater,

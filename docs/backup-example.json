@@ -52,7 +52,12 @@
   },
   "gamificationData": {
     "achievements": [
-      { "id": "first_week", "title": "First 7 days", "achieved": true, "date": "2025-10-07" },
+      {
+        "id": "first_week",
+        "title": "First 7 days",
+        "achieved": true,
+        "date": "2025-10-07"
+      },
       { "id": "consistent_30", "title": "30-day streak", "achieved": false }
     ],
     "notifications": [

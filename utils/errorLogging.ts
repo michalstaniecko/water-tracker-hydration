@@ -11,7 +11,7 @@ type ErrorContext = {
   data?: Record<string, unknown>;
 };
 
-type LogLevel = 'error' | 'warn' | 'info';
+type LogLevel = "error" | "warn" | "info";
 
 /**
  * Logs an error with context information
@@ -24,7 +24,7 @@ export function logError(error: unknown, context: ErrorContext): void {
 
   const logEntry = {
     timestamp: new Date().toISOString(),
-    level: 'error' as LogLevel,
+    level: "error" as LogLevel,
     message: errorMessage,
     operation: context.operation,
     component: context.component,
@@ -109,13 +109,13 @@ export function logInfo(message: string, context: ErrorContext): void {
  */
 export async function withErrorLogging<T>(
   operation: () => Promise<T>,
-  context: ErrorContext
+  context: ErrorContext,
 ): Promise<T | undefined> {
   const startTime = Date.now();
   try {
     const result = await operation();
     const duration = Date.now() - startTime;
-    
+
     // Track successful operation performance
     trackPerformance({
       operation: context.operation,
@@ -125,11 +125,11 @@ export async function withErrorLogging<T>(
         component: context.component,
       },
     });
-    
+
     return result;
   } catch (error) {
     const duration = Date.now() - startTime;
-    
+
     // Track failed operation performance
     trackPerformance({
       operation: context.operation,
@@ -139,7 +139,7 @@ export async function withErrorLogging<T>(
         component: context.component,
       },
     });
-    
+
     logError(error, context);
     return undefined;
   }

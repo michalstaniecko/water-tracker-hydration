@@ -28,7 +28,7 @@ export async function initializeCrashlytics(enabled: boolean): Promise<void> {
 
     if (__DEV__) {
       console.log(
-        `[Crashlytics] Collection ${enabled ? "enabled" : "disabled"}`
+        `[Crashlytics] Collection ${enabled ? "enabled" : "disabled"}`,
       );
     }
   } catch (error) {
@@ -43,7 +43,7 @@ export async function initializeCrashlytics(enabled: boolean): Promise<void> {
  */
 export function recordError(
   error: Error,
-  context?: Record<string, string>
+  context?: Record<string, string>,
 ): void {
   if (!isCrashlyticsEnabled) {
     if (__DEV__) {

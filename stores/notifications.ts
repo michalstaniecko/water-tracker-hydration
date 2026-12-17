@@ -96,7 +96,7 @@ type NotificationsActions = {
     startHour: string,
     endHour: string,
     title: string,
-    body: string
+    body: string,
   ) => Promise<void>;
   /**
    * Cancels all scheduled reminder notifications.
@@ -145,7 +145,7 @@ const initialState: NotificationsState = {
  * Excludes permissionStatus since it's fetched from OS on init.
  */
 function getStateToPersist(
-  state: NotificationsState
+  state: NotificationsState,
 ): Omit<NotificationsState, "permissionStatus"> {
   return {
     enabled: state.enabled,
@@ -161,7 +161,7 @@ function getStateToPersist(
 async function persistState(state: NotificationsState): Promise<void> {
   await AsyncStorage.setItem(
     NOTIFICATIONS_STORAGE_KEY,
-    JSON.stringify(getStateToPersist(state))
+    JSON.stringify(getStateToPersist(state)),
   );
 }
 
@@ -195,7 +195,7 @@ export const useNotificationsStore = create<
           if (
             typeof parsedData.intervalMinutes === "number" &&
             REMINDER_INTERVALS.includes(
-              parsedData.intervalMinutes as ReminderInterval
+              parsedData.intervalMinutes as ReminderInterval,
             )
           ) {
             validatedData.intervalMinutes = parsedData.intervalMinutes;
@@ -224,7 +224,7 @@ export const useNotificationsStore = create<
           if (
             typeof parsedData.maxNotifications === "number" &&
             MAX_NOTIFICATION_OPTIONS.includes(
-              parsedData.maxNotifications as MaxNotificationOption
+              parsedData.maxNotifications as MaxNotificationOption,
             )
           ) {
             validatedData.maxNotifications = parsedData.maxNotifications;
@@ -246,14 +246,14 @@ export const useNotificationsStore = create<
           });
           await AsyncStorage.setItem(
             NOTIFICATIONS_STORAGE_KEY,
-            JSON.stringify(getStateToPersist(initialState))
+            JSON.stringify(getStateToPersist(initialState)),
           );
           set({ ...initialState, permissionStatus });
         }
       } else {
         await AsyncStorage.setItem(
           NOTIFICATIONS_STORAGE_KEY,
-          JSON.stringify(getStateToPersist(initialState))
+          JSON.stringify(getStateToPersist(initialState)),
         );
         set({ ...initialState, permissionStatus });
       }
@@ -267,7 +267,7 @@ export const useNotificationsStore = create<
       try {
         await AsyncStorage.setItem(
           NOTIFICATIONS_STORAGE_KEY,
-          JSON.stringify(getStateToPersist(initialState))
+          JSON.stringify(getStateToPersist(initialState)),
         );
       } catch (storageError) {
         logError(storageError, {
@@ -329,7 +329,7 @@ export const useNotificationsStore = create<
     startHour: string,
     endHour: string,
     title: string,
-    body: string
+    body: string,
   ) => {
     try {
       const {
@@ -390,7 +390,7 @@ export const useNotificationsStore = create<
       set(initialState);
       await AsyncStorage.setItem(
         NOTIFICATIONS_STORAGE_KEY,
-        JSON.stringify(getStateToPersist(initialState))
+        JSON.stringify(getStateToPersist(initialState)),
       );
     } catch (error) {
       logError(error, {
@@ -412,10 +412,7 @@ export const useNotificationsStore = create<
       await persistState(currentState);
 
       // Reschedule with reset counter
-      if (
-        currentState.enabled &&
-        currentState.permissionStatus === "granted"
-      ) {
+      if (currentState.enabled && currentState.permissionStatus === "granted") {
         const { title, body } = getNotificationContent();
 
         const { count } = await scheduleSmartNotifications({
@@ -497,8 +494,7 @@ export const useNotificationsStore = create<
           },
         });
 
-        const corrected =
-          currentState.notificationsSinceLastDrink + fired;
+        const corrected = currentState.notificationsSinceLastDrink + fired;
         set({
           notificationsSinceLastDrink: corrected,
           scheduledCount: remainingCount,

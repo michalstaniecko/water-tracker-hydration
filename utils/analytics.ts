@@ -15,7 +15,7 @@ export type AnalyticsEvent = {
   metadata?: Record<string, unknown>;
 };
 
-export type AnalyticsService = 'google_analytics' | 'firebase' | 'custom';
+export type AnalyticsService = "google_analytics" | "firebase" | "custom";
 
 /**
  * Track an event in the analytics system
@@ -24,7 +24,7 @@ export type AnalyticsService = 'google_analytics' | 'firebase' | 'custom';
  */
 export function trackEvent(
   event: AnalyticsEvent,
-  service: AnalyticsService = "firebase"
+  service: AnalyticsService = "firebase",
 ): void {
   if (__DEV__) {
     console.log("[Analytics Event]", {
@@ -42,9 +42,12 @@ export function trackEvent(
 /**
  * Track user engagement metrics
  */
-export function trackEngagement(action: string, metadata?: Record<string, unknown>): void {
+export function trackEngagement(
+  action: string,
+  metadata?: Record<string, unknown>,
+): void {
   trackEvent({
-    category: 'engagement',
+    category: "engagement",
     action,
     metadata,
   });
@@ -55,8 +58,8 @@ export function trackEngagement(action: string, metadata?: Record<string, unknow
  */
 export function trackGoalAchievement(goalType: string, value: number): void {
   trackEvent({
-    category: 'goals',
-    action: 'goal_achieved',
+    category: "goals",
+    action: "goal_achieved",
     label: goalType,
     value,
   });
@@ -67,8 +70,8 @@ export function trackGoalAchievement(goalType: string, value: number): void {
  */
 export function trackDataExport(format: string, success: boolean): void {
   trackEvent({
-    category: 'data_export',
-    action: success ? 'export_success' : 'export_failed',
+    category: "data_export",
+    action: success ? "export_success" : "export_failed",
     label: format,
   });
 }
@@ -85,9 +88,9 @@ export type PerformanceMetric = {
 
 export function trackPerformance(metric: PerformanceMetric): void {
   trackEvent({
-    category: 'performance',
+    category: "performance",
     action: metric.operation,
-    label: metric.success ? 'success' : 'failure',
+    label: metric.success ? "success" : "failure",
     value: metric.duration,
     metadata: metric.metadata,
   });
@@ -96,12 +99,15 @@ export function trackPerformance(metric: PerformanceMetric): void {
 /**
  * Track error occurrences for monitoring
  */
-export function trackError(error: Error | string, context?: Record<string, unknown>): void {
+export function trackError(
+  error: Error | string,
+  context?: Record<string, unknown>,
+): void {
   const errorMessage = error instanceof Error ? error.message : error;
-  
+
   trackEvent({
-    category: 'errors',
-    action: 'error_occurred',
+    category: "errors",
+    action: "error_occurred",
     label: errorMessage,
     metadata: {
       ...context,

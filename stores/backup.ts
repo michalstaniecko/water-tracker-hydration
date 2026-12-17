@@ -24,20 +24,20 @@ type BackupStore = {
   isLoading: boolean;
   lastBackupDate: string | null;
   autoBackups: string[];
-  
+
   // Export operations
   exportDataAsJSON: () => Promise<boolean>;
   exportDataAsCSV: () => Promise<boolean>;
-  
+
   // Import operations
   importDataFromJSON: () => Promise<boolean>;
   importDataFromCSV: () => Promise<boolean>;
-  
+
   // Auto backup operations
   createAutomaticBackup: () => Promise<boolean>;
   loadAutoBackups: () => Promise<void>;
   restoreFromAutoBackup: (backupKey: string) => Promise<boolean>;
-  
+
   // Manual backup/restore
   createManualBackup: () => Promise<BackupData | null>;
   restoreFromBackup: (backup: BackupData) => Promise<boolean>;
@@ -137,7 +137,9 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
       }
 
       // Read the file
-      const fileContent = await FileSystem.readAsStringAsync(result.assets[0].uri);
+      const fileContent = await FileSystem.readAsStringAsync(
+        result.assets[0].uri,
+      );
 
       // Import the data
       const success = await importFromJSON(fileContent);
@@ -177,7 +179,9 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
       }
 
       // Read the file
-      const fileContent = await FileSystem.readAsStringAsync(result.assets[0].uri);
+      const fileContent = await FileSystem.readAsStringAsync(
+        result.assets[0].uri,
+      );
 
       // Import the data
       const success = await importFromCSV(fileContent);
@@ -233,7 +237,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     set({ isLoading: true });
     try {
       const success = await restoreAutoBackup(backupKey);
-      
+
       // If restore was successful, reload stores to reflect the new data
       if (success) {
         await useWaterStore.getState().fetchOrInitData();
@@ -241,7 +245,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
         await useGamificationStore.getState().fetchOrInitData();
         await useGamificationStore.getState().checkAndUnlockAchievements();
       }
-      
+
       set({ isLoading: false });
       return success;
     } catch (error) {
@@ -274,7 +278,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     set({ isLoading: true });
     try {
       const success = await restoreBackup(backup);
-      
+
       // If restore was successful, reload stores to reflect the new data
       if (success) {
         await useWaterStore.getState().fetchOrInitData();
@@ -282,7 +286,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
         await useGamificationStore.getState().fetchOrInitData();
         await useGamificationStore.getState().checkAndUnlockAchievements();
       }
-      
+
       set({ isLoading: false });
       return success;
     } catch (error) {

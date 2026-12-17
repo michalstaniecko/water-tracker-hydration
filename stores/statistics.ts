@@ -30,11 +30,11 @@ export type TrendData = {
 
 /**
  * Statistics Store
- * 
+ *
  * Provides analytics and statistics for water intake tracking.
  * Supports weekly and monthly views with average calculations,
  * goal achievement tracking, streak monitoring, and trend analysis.
- * 
+ *
  * Integration points:
  * - Analytics service integration (Google Analytics, Firebase Analytics)
  * - Export functionality for data analysis (PDF, CSV, JSON)
@@ -48,14 +48,17 @@ type StatisticsStore = {
   getBestDay: (period: PeriodType) => DailyStats | null;
   getCurrentStreak: () => number;
   getTrend: (period: PeriodType) => TrendData;
-  getComparisonWithPreviousPeriod: (period: PeriodType) => { current: PeriodStats; previous: PeriodStats };
+  getComparisonWithPreviousPeriod: (period: PeriodType) => {
+    current: PeriodStats;
+    previous: PeriodStats;
+  };
 };
 
 export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
   getPeriodStats: (period: PeriodType) => {
     const history = useWaterStore.getState().history;
     const minimumWater = parseInt(useSetupStore.getState().minimumWater);
-    
+
     if (!history) {
       return {
         average: 0,
@@ -78,7 +81,8 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
       const date = startDate.add(i, "day").format(DEFAULT_DATE_FORMAT);
       const waterStr = history[date]?.water || "0";
       const amount = parseInt(waterStr) || 0;
-      const percentage = minimumWater > 0 ? Math.round((amount / minimumWater) * 100) : 0;
+      const percentage =
+        minimumWater > 0 ? Math.round((amount / minimumWater) * 100) : 0;
 
       if (amount > 0) {
         daysTracked++;
@@ -96,7 +100,8 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
     }
 
     const average = daysTracked > 0 ? Math.round(total / daysTracked) : 0;
-    const goalMetPercentage = daysTracked > 0 ? Math.round((goalMet / daysTracked) * 100) : 0;
+    const goalMetPercentage =
+      daysTracked > 0 ? Math.round((goalMet / daysTracked) * 100) : 0;
 
     return {
       average,
@@ -120,8 +125,8 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
     const stats = get().getPeriodStats(period);
     if (stats.dailyData.length === 0) return null;
 
-    const best = stats.dailyData.reduce((max, current) => 
-      current.amount > max.amount ? current : max
+    const best = stats.dailyData.reduce((max, current) =>
+      current.amount > max.amount ? current : max,
     );
 
     return best.amount > 0 ? best : null;
@@ -130,7 +135,7 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
   getCurrentStreak: () => {
     const history = useWaterStore.getState().history;
     const minimumWater = parseInt(useSetupStore.getState().minimumWater);
-    
+
     if (!history) return 0;
 
     let streak = 0;
@@ -163,7 +168,7 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
 
     // Track significant streaks
     if (streak > 0 && streak % 7 === 0) {
-      trackGoalAchievement('streak_milestone', streak);
+      trackGoalAchievement("streak_milestone", streak);
     }
 
     return streak;
@@ -172,40 +177,41 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
   getTrend: (period: PeriodType) => {
     const currentStats = get().getPeriodStats(period);
     const comparison = get().getComparisonWithPreviousPeriod(period);
-    
+
     if (comparison.previous.daysTracked === 0) {
       return {
-        direction: 'stable' as const,
+        direction: "stable" as const,
         percentageChange: 0,
-        description: 'No previous data for comparison',
+        description: "No previous data for comparison",
       };
     }
 
     const currentAvg = currentStats.average;
     const previousAvg = comparison.previous.average;
-    
-    const percentageChange = previousAvg > 0 
-      ? Math.round(((currentAvg - previousAvg) / previousAvg) * 100)
-      : 0;
 
-    let direction: 'up' | 'down' | 'stable';
+    const percentageChange =
+      previousAvg > 0
+        ? Math.round(((currentAvg - previousAvg) / previousAvg) * 100)
+        : 0;
+
+    let direction: "up" | "down" | "stable";
     if (Math.abs(percentageChange) < 5) {
-      direction = 'stable';
+      direction = "stable";
     } else if (percentageChange > 0) {
-      direction = 'up';
+      direction = "up";
     } else {
-      direction = 'down';
+      direction = "down";
     }
 
-    const description = 
-      direction === 'up' 
+    const description =
+      direction === "up"
         ? `Average increased by ${percentageChange}%`
-        : direction === 'down'
-        ? `Average decreased by ${Math.abs(percentageChange)}%`
-        : 'Average remained stable';
+        : direction === "down"
+          ? `Average decreased by ${Math.abs(percentageChange)}%`
+          : "Average remained stable";
 
     // Track trend for analytics
-    trackEngagement('trend_viewed', {
+    trackEngagement("trend_viewed", {
       period,
       direction,
       percentageChange,
@@ -221,7 +227,7 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
   getComparisonWithPreviousPeriod: (period: PeriodType) => {
     const history = useWaterStore.getState().history;
     const minimumWater = parseInt(useSetupStore.getState().minimumWater);
-    
+
     if (!history) {
       const emptyStats: PeriodStats = {
         average: 0,
@@ -235,10 +241,10 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
     }
 
     const days = period === "week" ? 7 : 30;
-    
+
     // Current period stats
     const current = get().getPeriodStats(period);
-    
+
     // Previous period stats
     const previousStartDate = dayjs().subtract(days * 2 - 1, "day");
     const previousDailyData: DailyStats[] = [];
@@ -250,7 +256,8 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
       const date = previousStartDate.add(i, "day").format(DEFAULT_DATE_FORMAT);
       const waterStr = history[date]?.water || "0";
       const amount = parseInt(waterStr) || 0;
-      const percentage = minimumWater > 0 ? Math.round((amount / minimumWater) * 100) : 0;
+      const percentage =
+        minimumWater > 0 ? Math.round((amount / minimumWater) * 100) : 0;
 
       if (amount > 0) {
         previousDaysTracked++;
@@ -267,8 +274,14 @@ export const useStatisticsStore = create<StatisticsStore>((set, get) => ({
       });
     }
 
-    const previousAverage = previousDaysTracked > 0 ? Math.round(previousTotal / previousDaysTracked) : 0;
-    const previousGoalMetPercentage = previousDaysTracked > 0 ? Math.round((previousGoalMet / previousDaysTracked) * 100) : 0;
+    const previousAverage =
+      previousDaysTracked > 0
+        ? Math.round(previousTotal / previousDaysTracked)
+        : 0;
+    const previousGoalMetPercentage =
+      previousDaysTracked > 0
+        ? Math.round((previousGoalMet / previousDaysTracked) * 100)
+        : 0;
 
     const previous: PeriodStats = {
       average: previousAverage,

@@ -31,7 +31,10 @@ function withFirebaseModularHeaders(config) {
       });
       config.modResults.contents = result.contents;
     } catch (e) {
-      console.warn('[withFirebaseModularHeaders] Could not apply fix:', e.message);
+      console.warn(
+        "[withFirebaseModularHeaders] Could not apply fix:",
+        e.message,
+      );
     }
 
     return config;

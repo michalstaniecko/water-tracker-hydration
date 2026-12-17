@@ -109,7 +109,10 @@ export async function syncFromWidget(): Promise<boolean> {
     }
 
     // Validate widget data bounds
-    if (widgetData.todayWater < 0 || widgetData.todayWater > DAILY_WATER_LIMIT) {
+    if (
+      widgetData.todayWater < 0 ||
+      widgetData.todayWater > DAILY_WATER_LIMIT
+    ) {
       logError(new Error("Widget data contains invalid water amount"), {
         operation: "syncFromWidget",
         component: "WidgetService",
@@ -180,7 +183,6 @@ export async function handleWidgetAddWater(amount: number): Promise<void> {
       component: "WidgetService",
       data: { amount, previousWater: currentWater, newWater },
     });
-
   } catch (error) {
     logError(error, {
       operation: "handleWidgetAddWater",

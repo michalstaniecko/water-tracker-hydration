@@ -80,10 +80,7 @@ export const useThemeStore = create<ThemeState & ThemeActions>((set) => ({
   setPreference: async (preference: ThemePreference) => {
     set({ preference });
     try {
-      await AsyncStorage.setItem(
-        storageKey,
-        JSON.stringify({ preference }),
-      );
+      await AsyncStorage.setItem(storageKey, JSON.stringify({ preference }));
     } catch (error) {
       logError(error, {
         operation: "setPreference",

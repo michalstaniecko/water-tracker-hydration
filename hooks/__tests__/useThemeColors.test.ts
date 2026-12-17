@@ -1,10 +1,6 @@
 import React from "react";
 import { act, create } from "react-test-renderer";
-import {
-  useThemeColors,
-  LIGHT_COLORS,
-  DARK_COLORS,
-} from "../useThemeColors";
+import { useThemeColors, LIGHT_COLORS, DARK_COLORS } from "../useThemeColors";
 
 jest.mock("nativewind", () => ({
   useColorScheme: jest.fn(),

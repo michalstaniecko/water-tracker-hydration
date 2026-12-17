@@ -86,16 +86,15 @@ describe("NotificationService", () => {
       expect(Notifications.setNotificationHandler).toHaveBeenCalledWith(
         expect.objectContaining({
           handleNotification: expect.any(Function),
-        })
+        }),
       );
     });
 
     it("should configure handler to show banner and list, play sound, and not set badge", async () => {
       initializeNotificationHandler();
 
-      const handlerArg = (
-        Notifications.setNotificationHandler as jest.Mock
-      ).mock.calls[0][0];
+      const handlerArg = (Notifications.setNotificationHandler as jest.Mock)
+        .mock.calls[0][0];
 
       const result = await handlerArg.handleNotification();
 
@@ -148,7 +147,7 @@ describe("NotificationService", () => {
         expect.objectContaining({
           operation: "calculateNotificationTimes",
           component: "NotificationService",
-        })
+        }),
       );
     });
 
@@ -167,7 +166,7 @@ describe("NotificationService", () => {
         expect.objectContaining({
           operation: "calculateNotificationTimes",
           component: "NotificationService",
-        })
+        }),
       );
     });
 
@@ -209,7 +208,7 @@ describe("NotificationService", () => {
       const result = calculateNotificationTimes(120, "08:00", "18:00");
 
       const todayTimes = result.filter(
-        (t) => t.getDate() === 15 && t.getMonth() === 5
+        (t) => t.getDate() === 15 && t.getMonth() === 5,
       );
       expect(todayTimes.length).toBe(3);
       expect(todayTimes[0].getHours()).toBe(12);
@@ -221,7 +220,7 @@ describe("NotificationService", () => {
       const result = calculateNotificationTimes(120, "08:00", "18:00");
 
       const tomorrowTimes = result.filter(
-        (t) => t.getDate() === 16 && t.getMonth() === 5
+        (t) => t.getDate() === 16 && t.getMonth() === 5,
       );
       expect(tomorrowTimes.length).toBe(5); // 08:00, 10:00, 12:00, 14:00, 16:00
       expect(tomorrowTimes[0].getHours()).toBe(8);
@@ -256,7 +255,7 @@ describe("NotificationService", () => {
         expect.objectContaining({
           operation: "calculateSmartNotificationTimes",
           component: "NotificationService",
-        })
+        }),
       );
     });
 
@@ -282,7 +281,7 @@ describe("NotificationService", () => {
         expect.objectContaining({
           operation: "calculateSmartNotificationTimes",
           component: "NotificationService",
-        })
+        }),
       );
     });
 

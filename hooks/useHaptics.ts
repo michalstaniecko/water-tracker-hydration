@@ -13,7 +13,8 @@ export type HapticType =
   | "selection";
 
 /** Whether the current platform supports haptic feedback */
-export const IS_HAPTICS_SUPPORTED = Platform.OS === "ios" || Platform.OS === "android";
+export const IS_HAPTICS_SUPPORTED =
+  Platform.OS === "ios" || Platform.OS === "android";
 
 /**
  * Core function that executes the haptic feedback
@@ -75,7 +76,10 @@ export function useHaptics() {
         logWarning(`Haptic feedback failed: ${type}`, {
           operation: "triggerHaptic",
           component: "useHaptics",
-          data: { type, error: error instanceof Error ? error.message : String(error) },
+          data: {
+            type,
+            error: error instanceof Error ? error.message : String(error),
+          },
         });
       }
     }
@@ -86,8 +90,10 @@ export function useHaptics() {
     impactLight: (): Promise<void> => triggerHaptic("impactLight"),
     impactMedium: (): Promise<void> => triggerHaptic("impactMedium"),
     impactHeavy: (): Promise<void> => triggerHaptic("impactHeavy"),
-    notificationSuccess: (): Promise<void> => triggerHaptic("notificationSuccess"),
-    notificationWarning: (): Promise<void> => triggerHaptic("notificationWarning"),
+    notificationSuccess: (): Promise<void> =>
+      triggerHaptic("notificationSuccess"),
+    notificationWarning: (): Promise<void> =>
+      triggerHaptic("notificationWarning"),
     notificationError: (): Promise<void> => triggerHaptic("notificationError"),
     selection: (): Promise<void> => triggerHaptic("selection"),
     isHapticsSupported: IS_HAPTICS_SUPPORTED,
@@ -103,7 +109,7 @@ export function useHaptics() {
  */
 export async function triggerHapticFeedback(
   type: HapticType,
-  enabled: boolean = true
+  enabled: boolean = true,
 ): Promise<void> {
   if (!enabled || !IS_HAPTICS_SUPPORTED) {
     return;
@@ -118,7 +124,10 @@ export async function triggerHapticFeedback(
       logWarning(`Haptic feedback failed: ${type}`, {
         operation: "triggerHapticFeedback",
         component: "useHaptics",
-        data: { type, error: error instanceof Error ? error.message : String(error) },
+        data: {
+          type,
+          error: error instanceof Error ? error.message : String(error),
+        },
       });
     }
   }

@@ -75,7 +75,7 @@ export async function writeWidgetData(data: WidgetData): Promise<boolean> {
     } else if (Platform.OS === "android") {
       await HydrationWidgetModule.updateWidgetData(
         SHARED_PREFS_NAME,
-        JSON.stringify(data)
+        JSON.stringify(data),
       );
     }
 
@@ -119,7 +119,8 @@ export async function readWidgetData(): Promise<WidgetData | null> {
         };
       }
     } else if (Platform.OS === "android") {
-      const jsonString = await HydrationWidgetModule.readWidgetData(SHARED_PREFS_NAME);
+      const jsonString =
+        await HydrationWidgetModule.readWidgetData(SHARED_PREFS_NAME);
       if (jsonString) {
         const data = JSON.parse(jsonString);
         return {
