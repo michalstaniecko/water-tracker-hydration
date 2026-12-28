@@ -2,7 +2,7 @@
  * Error logging utility with structured error reporting and analytics integration
  */
 
-import { trackError, trackPerformance } from "./analytics";
+import { trackError } from "./analytics";
 import { recordError as recordCrashlyticsError } from "@/services/crashlytics";
 
 type ErrorContext = {
@@ -99,48 +99,4 @@ export function logInfo(message: string, context: ErrorContext): void {
   //   component: context.component,
   //   data: context.data,
   // });
-}
-
-/**
- * Wraps an async operation with error logging and performance tracking
- * @param operation - The async operation to execute
- * @param context - Context information for logging
- * @returns Result of the operation or undefined on error
- */
-export async function withErrorLogging<T>(
-  operation: () => Promise<T>,
-  context: ErrorContext
-): Promise<T | undefined> {
-  const startTime = Date.now();
-  try {
-    const result = await operation();
-    const duration = Date.now() - startTime;
-    
-    // Track successful operation performance
-    trackPerformance({
-      operation: context.operation,
-      duration,
-      success: true,
-      metadata: {
-        component: context.component,
-      },
-    });
-    
-    return result;
-  } catch (error) {
-    const duration = Date.now() - startTime;
-    
-    // Track failed operation performance
-    trackPerformance({
-      operation: context.operation,
-      duration,
-      success: false,
-      metadata: {
-        component: context.component,
-      },
-    });
-    
-    logError(error, context);
-    return undefined;
-  }
 }

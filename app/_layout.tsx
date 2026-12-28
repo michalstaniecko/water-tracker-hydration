@@ -1,4 +1,3 @@
-import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -37,9 +36,6 @@ export default function RootLayout() {
     useNotificationsStore();
   const { initializeConsent } = useConsentStore();
   const { fetchOrInitData: fetchOrInitTheme } = useThemeStore();
-  const [loaded] = useFonts({
-    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
-  });
   // Theme preference must be loaded (and applied via useAppliedTheme below)
   // BEFORE the splash screen is hidden, otherwise the app briefly flashes
   // the wrong color scheme.
@@ -74,15 +70,13 @@ export default function RootLayout() {
 
   const colorScheme = useAppliedTheme();
 
-  const appReady = loaded && themeReady;
-
   useEffect(() => {
-    if (appReady) {
+    if (themeReady) {
       SplashScreen.hideAsync();
     }
-  }, [appReady]);
+  }, [themeReady]);
 
-  if (!appReady) {
+  if (!themeReady) {
     return null;
   }
 

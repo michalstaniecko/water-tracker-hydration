@@ -1,4 +1,4 @@
-import { roundToTen, roundBy } from '../numbers';
+import { roundToTen } from '../numbers';
 
 describe('Numbers Utils', () => {
   describe('roundToTen', () => {
@@ -25,42 +25,6 @@ describe('Numbers Utils', () => {
       expect(roundToTen(10)).toBe(10);
       expect(roundToTen(20)).toBe(20);
       expect(roundToTen(100)).toBe(100);
-    });
-  });
-
-  describe('roundBy', () => {
-    it('should round numbers by specified value', () => {
-      expect(roundBy(12, 5)).toBe(10);
-      expect(roundBy(13, 5)).toBe(15);
-      expect(roundBy(17, 5)).toBe(15);
-      expect(roundBy(18, 5)).toBe(20);
-    });
-
-    it('should round by 10', () => {
-      expect(roundBy(14, 10)).toBe(10);
-      expect(roundBy(15, 10)).toBe(20);
-      expect(roundBy(24, 10)).toBe(20);
-      expect(roundBy(25, 10)).toBe(30);
-    });
-
-    it('should round by 20', () => {
-      expect(roundBy(19, 20)).toBe(20);
-      expect(roundBy(29, 20)).toBe(20);
-      expect(roundBy(30, 20)).toBe(40);
-    });
-
-    it('should handle edge cases', () => {
-      expect(roundBy(0, 5)).toBe(0);
-      expect(roundBy(1, 5)).toBe(0);
-      expect(roundBy(2, 5)).toBe(0);
-      expect(roundBy(3, 5)).toBe(5);
-    });
-
-    it('should handle decimal numbers by rounding first', () => {
-      expect(roundBy(12.4, 5)).toBe(10);
-      expect(roundBy(12.6, 5)).toBe(15);
-      expect(roundBy(17.4, 5)).toBe(15);
-      expect(roundBy(17.6, 5)).toBe(20);
     });
   });
 });

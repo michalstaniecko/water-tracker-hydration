@@ -1,13 +1,6 @@
 {
-  "welcome": "アプリへようこそ！",
-  "dailyRequirement": "1日の目標量",
-  "leftToDrink": "残りの量",
-  "currentTime": "現在時刻",
   "dayStart": "開始",
   "dayEnd": "終了",
-  "todayWaterAmount": "今日の水分摂取量",
-  "addWaterButton": "{{capacity}}ml追加",
-  "removeWaterButton": "{{capacity}}ml削除",
   "close": "閉じる",
   "confirm": "確認",
   "cancel": "キャンセル",

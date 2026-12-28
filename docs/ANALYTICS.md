@@ -41,27 +41,6 @@ All errors are now automatically logged with:
 - Component information
 - Additional metadata
 
-#### Performance Tracking
-
-The error logging system now includes automatic performance monitoring:
-
-```typescript
-await withErrorLogging(
-  async () => {
-    // Your operation
-  },
-  {
-    operation: 'data_load',
-    component: 'DataLoader',
-  }
-);
-```
-
-This automatically tracks:
-- Operation duration
-- Success/failure status
-- Error details if operation fails
-
 ### 3. Analytics Integration Points
 
 The codebase is prepared for integration with analytics platforms. Below are detailed integration guides.

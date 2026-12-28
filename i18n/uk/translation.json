@@ -1,13 +1,6 @@
 {
-  "welcome": "Ласкаво просимо до нашого додатку!",
-  "dailyRequirement": "Денна норма",
-  "leftToDrink": "Залишилося випити",
-  "currentTime": "Поточний час",
   "dayStart": "Початок",
   "dayEnd": "Кінець",
-  "todayWaterAmount": "Кількість води сьогодні",
-  "addWaterButton": "Додати {{capacity}}мл",
-  "removeWaterButton": "Видалити {{capacity}}мл",
   "close": "Закрити",
   "confirm": "Підтвердити",
   "cancel": "Скасувати",

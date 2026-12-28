@@ -1,13 +1,6 @@
 {
-  "welcome": "Selamat datang di aplikasi kami!",
-  "dailyRequirement": "Kebutuhan harian",
-  "leftToDrink": "Sisa yang harus diminum",
-  "currentTime": "Waktu saat ini",
   "dayStart": "Mulai",
   "dayEnd": "Selesai",
-  "todayWaterAmount": "Jumlah air hari ini",
-  "addWaterButton": "Tambah {{capacity}}ml",
-  "removeWaterButton": "Kurangi {{capacity}}ml",
   "close": "Tutup",
   "confirm": "Konfirmasi",
   "cancel": "Batal",
