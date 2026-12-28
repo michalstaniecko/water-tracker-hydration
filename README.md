@@ -5,17 +5,13 @@ Water Tracker Hydration is a React Native application built with Expo that helps
 ## Features
 
 - Track daily water intake
-- Interactive onboarding for new users
-- **Gamification system with achievements and streaks**
-- **Achievement badges and milestones**
-- **In-app notifications for achievements**
-- **Streak tracking to maintain hydration habits**
-- **Backup and data synchronization (JSON/CSV export/import)**
-- **Automatic daily backups for data protection**
-- **Advanced analytics and trend analysis**
-- **PDF report export for weekly and monthly statistics**
-- **Error monitoring and performance tracking**
-- **Analytics integration hooks for business insights**
+- Asks new users for their daily goal
+- Streak tracking
+- JSON backup export and import
+- Weekly and monthly statistics
+- Home screen widgets
+- Drinking reminders
+- Error monitoring
 - Localization support powered by `i18next`
 - Smooth animations using `react-native-reanimated`
 - Styling with TailwindCSS (`nativewind`)
@@ -75,47 +71,17 @@ Water Tracker Hydration is a React Native application built with Expo that helps
 - `components/` — Reusable UI components
 - `i18n/` — Internationalization translations
 - `docs/` — Documentation
-  - [GAMIFICATION.md](./docs/GAMIFICATION.md) - Gamification features
-  - [BACKUP.md](./docs/BACKUP.md) - Backup and data synchronization
+  - [BACKUP.md](./docs/BACKUP.md) - JSON backup
   - [TESTING.md](./docs/TESTING.md) - Testing and CI/CD pipeline
   - [ANALYTICS.md](./docs/ANALYTICS.md) - Advanced analytics and monitoring
 
-## Gamification Features
+## Backup
 
-The app includes a comprehensive gamification system to boost user engagement and retention:
+Data is stored on the device only. From the Settings tab the user can export everything to a JSON file and import it back, for example on a new phone. See [docs/BACKUP.md](./docs/BACKUP.md).
 
-- **11 Achievements**: Unlock badges for various milestones (streaks, total water consumed, perfect weeks)
-- **Streak Tracking**: Monitor consecutive days of meeting your hydration goals
-- **In-App Notifications**: Get notified when you unlock new achievements
-- **Progress Visualization**: See your achievements and streak on the home screen
-- **Dedicated Achievements Tab**: Browse all locked and unlocked achievements
+## Analytics and Monitoring
 
-For detailed information about the gamification system, see [docs/GAMIFICATION.md](./docs/GAMIFICATION.md).
-
-## Backup and Data Protection
-
-The app includes comprehensive backup features to protect your data:
-
-- **Automatic Daily Backups**: Creates a backup automatically every day (keeps last 7)
-- **Manual Export**: Export all your data as JSON or water history as CSV
-- **Easy Import**: Restore your data from JSON or import water history from CSV
-- **Data Validation**: All imported data is validated for integrity
-- **No Data Loss**: CSV imports merge with existing data instead of replacing it
-
-Access backup features from the Settings (⚙️) tab. For detailed information about the backup system, see [docs/BACKUP.md](./docs/BACKUP.md).
-
-## Advanced Analytics and Monitoring
-
-The app includes comprehensive analytics and monitoring features:
-
-- **Trend Analysis**: Compare current period with previous period to track progress
-- **PDF Report Export**: Generate professional weekly and monthly reports
-- **Performance Monitoring**: Track app performance and operation duration
-- **Error Logging**: Structured error reporting with context
-- **Analytics Integration**: Ready for Google Analytics, Firebase, or custom platforms
-- **Business Insights**: Track user engagement, goals, and data exports
-
-For detailed information about analytics features, see [docs/ANALYTICS.md](./docs/ANALYTICS.md).
+Firebase Analytics and Crashlytics. See [docs/ANALYTICS.md](./docs/ANALYTICS.md).
 
 ## Useful Scripts
 
@@ -132,8 +98,8 @@ For detailed information about analytics features, see [docs/ANALYTICS.md](./doc
 
 The project includes comprehensive testing and automated CI/CD pipelines:
 
-- **57 Unit Tests**: Testing core utilities (validation, numbers, backup, analytics)
-- **7 Integration Tests**: Testing complete workflows
+- **Unit Tests**: Testing core utilities, services and stores
+- **Integration Tests**: Testing complete workflows
 - **GitHub Actions CI**: Automated linting, testing, and coverage reporting
 - **100% Coverage**: For critical utility functions
 

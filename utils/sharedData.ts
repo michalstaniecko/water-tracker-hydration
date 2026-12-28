@@ -24,12 +24,10 @@ export interface WidgetData {
   todayWater: number;
   dailyGoal: number;
   percentage: number;
-  streak: number;
   glassCapacity: number;
   lastUpdated: string;
   dateKey: string;
   goalText?: string;
-  streakText?: string;
 }
 
 /**
@@ -40,7 +38,6 @@ export function getDefaultWidgetData(): WidgetData {
     todayWater: 0,
     dailyGoal: 2000,
     percentage: 0,
-    streak: 0,
     glassCapacity: 250,
     lastUpdated: new Date().toISOString(),
     dateKey: "",
@@ -67,7 +64,6 @@ export async function writeWidgetData(data: WidgetData): Promise<boolean> {
         todayWater: data.todayWater,
         dailyGoal: data.dailyGoal,
         percentage: data.percentage,
-        streak: data.streak,
         glassCapacity: data.glassCapacity,
         lastUpdated: data.lastUpdated,
         dateKey: data.dateKey,
@@ -112,7 +108,6 @@ export async function readWidgetData(): Promise<WidgetData | null> {
           todayWater: data.todayWater || 0,
           dailyGoal: data.dailyGoal || 2000,
           percentage: data.percentage || 0,
-          streak: data.streak || 0,
           glassCapacity: data.glassCapacity || 250,
           lastUpdated: data.lastUpdated || new Date().toISOString(),
           dateKey: data.dateKey || "",
@@ -126,7 +121,6 @@ export async function readWidgetData(): Promise<WidgetData | null> {
           todayWater: data.todayWater || 0,
           dailyGoal: data.dailyGoal || 2000,
           percentage: data.percentage || 0,
-          streak: data.streak || 0,
           glassCapacity: data.glassCapacity || 250,
           lastUpdated: data.lastUpdated || new Date().toISOString(),
           dateKey: data.dateKey || "",

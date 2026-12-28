@@ -42,15 +42,6 @@ Tests for number manipulation functions:
 
 **Coverage**: 100% (8 tests)
 
-#### Backup Utils (`utils/__tests__/backup.test.ts`)
-Tests for backup and data export/import functions:
-- `waterHistoryToCSV()` - Converts water history to CSV format
-- `parseCSVToWaterHistory()` - Parses CSV to water history object
-- CSV round-trip conversion validation
-- Error handling and edge cases
-
-**Coverage**: 58.92% (12 tests)
-
 ## Integration Tests
 
 Integration tests are located in `__tests__/integration/` and test complete workflows.
@@ -60,8 +51,6 @@ Integration tests are located in `__tests__/integration/` and test complete work
 Tests complete backup and restore workflows:
 - Full backup and restore cycle
 - JSON export and import
-- CSV export and import
-- Data merging on CSV import
 - Error handling for invalid data
 
 **Coverage**: 7 integration tests

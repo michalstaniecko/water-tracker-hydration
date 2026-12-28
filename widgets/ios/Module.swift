@@ -30,7 +30,6 @@ public class ExpoWidgetsModule: Module {
             userDefaults.set(self.toInt(data["todayWater"], defaultValue: 0), forKey: "todayWater")
             userDefaults.set(self.toInt(data["dailyGoal"], defaultValue: 2000), forKey: "dailyGoal")
             userDefaults.set(data["percentage"] as? Double ?? 0, forKey: "percentage")
-            userDefaults.set(self.toInt(data["streak"], defaultValue: 0), forKey: "streak")
             userDefaults.set(self.toInt(data["glassCapacity"], defaultValue: 250), forKey: "glassCapacity")
             userDefaults.set(data["lastUpdated"] as? String ?? "", forKey: "lastUpdated")
             userDefaults.set(data["dateKey"] as? String ?? "", forKey: "dateKey")
@@ -48,7 +47,6 @@ public class ExpoWidgetsModule: Module {
                 "todayWater": userDefaults.integer(forKey: "todayWater"),
                 "dailyGoal": userDefaults.integer(forKey: "dailyGoal"),
                 "percentage": userDefaults.double(forKey: "percentage"),
-                "streak": userDefaults.integer(forKey: "streak"),
                 "glassCapacity": userDefaults.integer(forKey: "glassCapacity"),
                 "lastUpdated": userDefaults.string(forKey: "lastUpdated") ?? "",
                 "dateKey": userDefaults.string(forKey: "dateKey") ?? ""

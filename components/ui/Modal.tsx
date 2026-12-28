@@ -1,5 +1,7 @@
 import {
+  KeyboardAvoidingView,
   Modal as RNModal,
+  Platform,
   TouchableWithoutFeedback,
   View,
   Text,
@@ -27,8 +29,16 @@ export default function Modal({
   };
 
   return (
-    <RNModal animationType={"fade"} transparent={true} visible={visible}>
-      <View className={" bg-gray-700/75 flex-1 justify-center p-5"}>
+    <RNModal
+      animationType={"fade"}
+      transparent={true}
+      visible={visible}
+      onRequestClose={handleClose}
+    >
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        className={"bg-gray-700/75 flex-1 justify-center p-5"}
+      >
         <TouchableWithoutFeedback onPress={handleClose}>
           <View className={"absolute top-0 left-0 right-0 bottom-0"} />
         </TouchableWithoutFeedback>
@@ -56,7 +66,7 @@ export default function Modal({
             </View>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </RNModal>
   );
 }

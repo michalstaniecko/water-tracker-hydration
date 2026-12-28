@@ -1,7 +1,6 @@
 import { View, Text, Pressable } from "react-native";
 import { useSetupStore } from "@/stores/setup";
 import { useWaterStore } from "@/stores/water";
-import { useGamificationStore } from "@/stores/gamification";
 import { rescheduleNotificationsAfterDrink } from "@/hooks/useWater";
 import { useTranslation } from "react-i18next";
 import { useHaptics } from "@/hooks/useHaptics";
@@ -10,7 +9,11 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useMemo, useState } from "react";
 import PickerWheel from "@/components/ui/PickerWheel";
 import Modal, { ModalHeader } from "@/components/ui/Modal";
-import { GLASS_CAPACITY_OPTIONS, MAX_DAILY_WATER } from "@/constants/app";
+import {
+  getClosestGlassOption,
+  GLASS_CAPACITY_OPTIONS,
+  MAX_DAILY_WATER,
+} from "@/constants/app";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 type ModalMode = "add" | "remove" | null;
@@ -23,7 +26,6 @@ export default function WaterInputSection({ trackWaterAdd }: Props) {
   const { t } = useTranslation();
   const { quickActions, glassCapacity } = useSetupStore();
   const waterStore = useWaterStore();
-  const gamificationStore = useGamificationStore();
   const { impactMedium, impactLight } = useHaptics();
   const [modalMode, setModalMode] = useState<ModalMode>(null);
   const [selectedAmount, setSelectedAmount] = useState(glassCapacity);
@@ -43,7 +45,6 @@ export default function WaterInputSection({ trackWaterAdd }: Props) {
         MAX_DAILY_WATER,
       );
       await waterStore.setTodayWater(newCurrentWater.toString());
-      gamificationStore.checkAndUnlockAchievements().catch(() => {});
       trackWaterAdd().catch(() => {});
       await rescheduleNotificationsAfterDrink();
     } catch (error) {
@@ -55,7 +56,7 @@ export default function WaterInputSection({ trackWaterAdd }: Props) {
   };
 
   const openModal = (mode: "add" | "remove") => {
-    setSelectedAmount(glassCapacity);
+    setSelectedAmount(getClosestGlassOption(glassCapacity));
     setModalMode(mode);
   };
 
@@ -67,7 +68,6 @@ export default function WaterInputSection({ trackWaterAdd }: Props) {
         const currentWater = Number(waterStore.getTodayWater());
         const newWater = Math.min(currentWater + amount, MAX_DAILY_WATER);
         await waterStore.setTodayWater(newWater.toString());
-        gamificationStore.checkAndUnlockAchievements().catch(() => {});
         trackWaterAdd().catch(() => {});
         await rescheduleNotificationsAfterDrink();
       } catch (error) {
@@ -163,6 +163,7 @@ export default function WaterInputSection({ trackWaterAdd }: Props) {
       <Modal
         visible={modalMode !== null}
         onDismiss={() => setModalMode(null)}
+        closeText={t("cancel")}
         onConfirm={handleConfirm}
         confirmText={confirmText}
       >

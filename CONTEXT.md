@@ -1,6 +1,6 @@
 # Water Tracker Hydration
 
-A personal hydration tracker: the user logs how much water they drink each day and is motivated by goals, streaks and achievements.
+A personal hydration tracker: the user logs how much water they drink each day and is motivated by goals and streaks.
 
 ## Language
 
@@ -29,7 +29,7 @@ A single addition of water to a Day's Daily Intake, of any amount. Only the sum 
 _Avoid_: glass (as a synonym for any drink), entry, log
 
 **Glass**:
-The user's default serving size in ml, set in settings. The amount added by the widget, by the Glass Quick Action, and the starting value when picking a custom amount.
+The user's default serving size in ml, set by editing the Glass Quick Action. The amount added by the widget and by the Glass Quick Action, and the starting value when picking a custom amount.
 _Avoid_: glass capacity, default serving
 
 **Quick Action**:
@@ -49,14 +49,6 @@ _Avoid_: goal achieved, goal reached
 **Streak**:
 The number of consecutive Goal Met Days ending today or yesterday. Today not yet being Goal Met does not break the Streak.
 _Avoid_: chain, run
-
-**Achievement**:
-A badge the user unlocks by meeting a condition (first Drink, a Streak length, total intake, etc.). Once unlocked, it stays unlocked permanently.
-_Avoid_: badge, trophy, reward
-
-**Retired Achievement**:
-An Achievement withdrawn from the catalog: it can no longer be unlocked, but stays visible to users who already unlocked it.
-_Avoid_: removed achievement, deprecated achievement
 
 **Reminder**:
 A system push notification sent during Activity Hours to prompt the user to drink.

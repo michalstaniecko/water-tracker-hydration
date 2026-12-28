@@ -5,7 +5,6 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Banner } from "@/components/ads/Banner";
 import { useSetupStore } from "@/stores/setup";
 import { useTranslation } from "react-i18next";
-import HeaderAchievementBadge from "@/components/HeaderAchievementBadge";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 export default function TabLayout() {
@@ -32,7 +31,6 @@ export default function TabLayout() {
             backgroundColor: themeColors.navBg,
           },
           animation: "shift",
-          headerRight: () => <HeaderAchievementBadge />,
         }}
         screenLayout={({ children }) => {
           return (
@@ -63,27 +61,14 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name={"achievements"}
-          options={{
-            title: t("achievements"),
-            tabBarIcon: ({ color }) => (
-              <FontAwesome size={24} name={"trophy"} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
           name={"setup"}
           options={{
             title: t("setup"),
+            // The nested stack in setup/ renders its own header
+            headerShown: false,
             tabBarIcon: ({ color }) => (
               <FontAwesome size={28} name={"cog"} color={color} />
             ),
-          }}
-        />
-        <Tabs.Screen
-          name={"history"}
-          options={{
-            href: null,
           }}
         />
       </Tabs>

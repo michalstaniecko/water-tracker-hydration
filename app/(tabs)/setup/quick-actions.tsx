@@ -1,107 +1,51 @@
-import { View, Text, Pressable, ScrollView, Switch, Alert } from "react-native";
-import { useSetupStore, QuickAction } from "@/stores/setup";
-import { useTranslation } from "react-i18next";
-import Input from "@/components/ui/Input";
-import ErrorBoundary from "@/components/ErrorBoundary";
 import { useState } from "react";
-import { sanitizePositiveNumber } from "@/utils/validation";
+import { Alert, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { logError } from "@/utils/errorLogging";
+import AmountModal from "@/components/ui/AmountModal";
+import ErrorBoundary from "@/components/ErrorBoundary";
+import { SettingsRow, SettingsSection } from "@/components/ui/SettingsList";
+import { QuickAction, useSetupStore } from "@/stores/setup";
 import {
-  MAX_QUICK_ACTIONS,
-  MAX_QUICK_ACTION_AMOUNT,
   DEFAULT_QUICK_ACTION_AMOUNT,
+  MAX_QUICK_ACTION_AMOUNT,
+  MAX_QUICK_ACTIONS,
 } from "@/constants/app";
+import { SWITCH_COLORS } from "@/constants/colors";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 export default function QuickActionsSettings() {
-  const { t } = useTranslation("setup");
+  const { t } = useTranslation(["setup", "translation"]);
   const { quickActions, updateQuickAction, setQuickActions } = useSetupStore();
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState<string>("");
+  const [editedAction, setEditedAction] = useState<QuickAction | null>(null);
   const themeColors = useThemeColors();
 
-  const isAtMaxActions = quickActions.length >= MAX_QUICK_ACTIONS;
-
-  const handleToggle = async (id: string, enabled: boolean) => {
-    try {
-      await updateQuickAction(id, { enabled });
-    } catch (error) {
-      logError(error, {
-        operation: "handleToggle",
-        component: "QuickActionsSettings",
-        data: { id, enabled },
-      });
+  const handleSave = (amount: string) => {
+    if (editedAction) {
+      updateQuickAction(editedAction.id, { amount: Number(amount) });
     }
+    setEditedAction(null);
   };
 
-  const handleStartEdit = (action: QuickAction) => {
-    setEditingId(action.id);
-    setEditValue(action.amount.toString());
+  const handleAdd = () => {
+    const action: QuickAction = {
+      id: `custom-${Date.now()}`,
+      amount: DEFAULT_QUICK_ACTION_AMOUNT,
+      labelKey: "quickActionCustom",
+      enabled: true,
+    };
+    setQuickActions([...quickActions, action]);
+    setEditedAction(action);
   };
 
-  const handleSaveEdit = async (id: string) => {
-    try {
-      const sanitized = sanitizePositiveNumber(editValue, "250");
-      const amount = Math.min(parseInt(sanitized, 10), MAX_QUICK_ACTION_AMOUNT);
-      await updateQuickAction(id, { amount });
-      setEditingId(null);
-      setEditValue("");
-    } catch (error) {
-      logError(error, {
-        operation: "handleSaveEdit",
-        component: "QuickActionsSettings",
-        data: { id, editValue },
-      });
-    }
-  };
-
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    setEditValue("");
-  };
-
-  const handleAddAction = async () => {
-    if (isAtMaxActions) return;
-
-    try {
-      const newId = `custom-${Date.now()}`;
-      const newAction: QuickAction = {
-        id: newId,
-        amount: DEFAULT_QUICK_ACTION_AMOUNT,
-        labelKey: "quickActionCustom",
-        enabled: true,
-      };
-      await setQuickActions([...quickActions, newAction]);
-    } catch (error) {
-      logError(error, {
-        operation: "handleAddAction",
-        component: "QuickActionsSettings",
-      });
-    }
-  };
-
-  const handleRemoveAction = (id: string) => {
+  const handleRemove = (id: string) => {
     Alert.alert(t("confirmDelete"), t("confirmDeleteQuickAction"), [
-      {
-        text: t("cancel"),
-        style: "cancel",
-      },
+      { text: t("cancel"), style: "cancel" },
       {
         text: t("delete"),
         style: "destructive",
-        onPress: async () => {
-          try {
-            const filtered = quickActions.filter((action) => action.id !== id);
-            await setQuickActions(filtered);
-          } catch (error) {
-            logError(error, {
-              operation: "handleRemoveAction",
-              component: "QuickActionsSettings",
-              data: { id },
-            });
-          }
-        },
+        onPress: () =>
+          setQuickActions(quickActions.filter((action) => action.id !== id)),
       },
     ]);
   };
@@ -109,89 +53,52 @@ export default function QuickActionsSettings() {
   return (
     <ErrorBoundary componentName="Quick Actions Settings">
       <ScrollView
-        className="dark:bg-gray-950"
-        contentContainerClassName="p-5 gap-4"
+        className="bg-gray-100 dark:bg-gray-950"
+        contentContainerClassName="gap-7 px-4 py-5"
       >
-        <Text className="text-gray-600 dark:text-gray-400 text-sm mb-2">
-          {t("quickActionsDescription")}
-        </Text>
-
-        {quickActions.map((action) => (
-          <View
-            key={action.id}
-            className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 flex-row items-center justify-between"
-          >
-            <View className="flex-1">
-              {editingId === action.id ? (
-                <View className="flex-row items-center gap-2">
-                  <Input
-                    value={editValue}
-                    onChangeText={setEditValue}
-                    keyboardType="numeric"
-                    placeholder="0"
-                    className="flex-1"
+        <SettingsSection footer={t("quickActionsDescription")}>
+          {quickActions.map((action) => (
+            <View
+              key={action.id}
+              className="min-h-[60px] flex-row items-center gap-3 px-4 py-2"
+            >
+              <Pressable
+                onPress={() => setEditedAction(action)}
+                className="flex-1 flex-row items-center gap-4 active:opacity-50"
+                accessibilityRole="button"
+                accessibilityLabel={t(
+                  "translation:editQuickActionAccessibilityLabel",
+                  { amount: action.amount },
+                )}
+                accessibilityHint={t(
+                  "translation:editQuickActionAccessibilityHint",
+                )}
+              >
+                <View className="w-6 items-center">
+                  <FontAwesome
+                    name="pencil"
+                    size={16}
+                    color={themeColors.iconPrimary}
                   />
-                  <Pressable
-                    onPress={() => handleSaveEdit(action.id)}
-                    className="bg-green-500 p-2 rounded"
-                    accessibilityRole="button"
-                    accessibilityLabel={t("saveQuickActionAccessibilityLabel", {
-                      ns: "translation",
-                    })}
-                  >
-                    <FontAwesome
-                      name="check"
-                      size={16}
-                      color={themeColors.iconInverse}
-                    />
-                  </Pressable>
-                  <Pressable
-                    onPress={handleCancelEdit}
-                    className="bg-gray-400 dark:bg-gray-600 p-2 rounded"
-                    accessibilityRole="button"
-                    accessibilityLabel={t("cancelEditAccessibilityLabel", {
-                      ns: "translation",
-                    })}
-                  >
-                    <FontAwesome
-                      name="times"
-                      size={16}
-                      color={themeColors.iconInverse}
-                    />
-                  </Pressable>
                 </View>
-              ) : (
-                <Pressable
-                  onPress={() => handleStartEdit(action)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("editQuickActionAccessibilityLabel", {
-                    ns: "translation",
-                    amount: action.amount,
-                  })}
-                  accessibilityHint={t("editQuickActionAccessibilityHint", {
-                    ns: "translation",
-                  })}
-                >
-                  <Text className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                    {action.amount}ml
+                <View className="flex-1">
+                  <Text className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                    {action.amount} ml
                   </Text>
-                  <Text className="text-gray-500 dark:text-gray-400 text-sm">
-                    {t(action.labelKey, { ns: "translation" })}
+                  <Text className="text-sm text-gray-600 dark:text-gray-400">
+                    {t(`translation:${action.labelKey}`)}
                   </Text>
-                </Pressable>
-              )}
-            </View>
-
-            <View className="flex-row items-center gap-3">
+                </View>
+              </Pressable>
               {action.id.startsWith("custom-") && (
                 <Pressable
-                  onPress={() => handleRemoveAction(action.id)}
-                  className="p-2"
+                  onPress={() => handleRemove(action.id)}
+                  className="p-3 active:opacity-50"
                   accessibilityRole="button"
-                  accessibilityLabel={t("deleteQuickActionAccessibilityLabel", {
-                    ns: "translation",
-                    amount: action.amount,
-                  })}
+                  accessibilityLabel={t(
+                    "translation:deleteQuickActionAccessibilityLabel",
+                    { amount: action.amount },
+                  )}
                 >
                   <FontAwesome
                     name="trash"
@@ -202,32 +109,33 @@ export default function QuickActionsSettings() {
               )}
               <Switch
                 value={action.enabled}
-                onValueChange={(value) => handleToggle(action.id, value)}
-                trackColor={{ false: "#cdd3dc", true: "#2680eb" }}
-                thumbColor={action.enabled ? "#ffffff" : "#eef1f5"}
+                onValueChange={(enabled) =>
+                  updateQuickAction(action.id, { enabled })
+                }
+                trackColor={SWITCH_COLORS}
+                thumbColor="#ffffff"
+                accessibilityLabel={`${t(`translation:${action.labelKey}`)}, ${action.amount} ml`}
               />
             </View>
-          </View>
-        ))}
-
-        <Pressable
-          onPress={handleAddAction}
-          disabled={isAtMaxActions}
-          className={`bg-blue-500 rounded-lg p-4 flex-row items-center justify-center gap-2 active:opacity-70 ${
-            isAtMaxActions ? "opacity-50" : ""
-          }`}
-          accessibilityRole="button"
-          accessibilityLabel={t("addQuickActionAccessibilityLabel", {
-            ns: "translation",
-          })}
-          accessibilityState={{ disabled: isAtMaxActions }}
-        >
-          <FontAwesome name="plus" size={16} color={themeColors.iconInverse} />
-          <Text className="text-white font-semibold">
-            {t("addQuickAction")}
-          </Text>
-        </Pressable>
+          ))}
+          <SettingsRow
+            label={t("addQuickAction")}
+            icon="plus"
+            onPress={handleAdd}
+            disabled={quickActions.length >= MAX_QUICK_ACTIONS}
+          />
+        </SettingsSection>
       </ScrollView>
+
+      {editedAction && (
+        <AmountModal
+          title={t(`translation:${editedAction.labelKey}`)}
+          value={String(editedAction.amount)}
+          max={MAX_QUICK_ACTION_AMOUNT}
+          onSave={handleSave}
+          onDismiss={() => setEditedAction(null)}
+        />
+      )}
     </ErrorBoundary>
   );
 }

@@ -140,5 +140,11 @@ export const colors = {
   current: "currentColor",
 } as const;
 
+/** Track colors shared by every Switch in the app */
+export const SWITCH_COLORS = {
+  false: colors.gray[300],
+  true: colors.blue[500],
+} as const;
+
 export type Colors = typeof colors;
 export type ColorName = keyof Colors;

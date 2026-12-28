@@ -22,15 +22,15 @@ npm run lint       # ESLint check
 ## Architecture Overview
 
 ### State Management (Zustand + AsyncStorage)
-Stores live in `stores/` (water, setup, gamification, statistics, onboarding, backup, notifications, consent).
+Stores live in `stores/` (water, setup, statistics, onboarding, backup, notifications, consent).
 
 Pattern: each store exposes `fetchOrInitData()` called from `app/_layout.tsx` on app start. Data is validated/sanitized on load and persisted immediately on update. Inspect `stores/water.ts` for the canonical pattern.
 
 ### Navigation (Expo Router)
 File-based routing in `app/`:
 - `app/_layout.tsx` — root layout, store initialization, ErrorBoundary
-- `app/(tabs)/` — bottom tabs: home (`index`), `history`, `statistics`, `achievements`, `setup`
-- `app/(tabs)/setup/` — nested stack: `index`, `general`, `backup`, `quick-actions`, `reminders`
+- `app/(tabs)/` — bottom tabs: home (`index`), `statistics` (includes history), `setup`
+- `app/(tabs)/setup/` — nested stack: `index` (all settings, grouped), `quick-actions`
 
 ### Styling
 TailwindCSS via NativeWind. Custom palette in `tailwind.config.js` (pink, blue, green, yellow, purple, orange, mint, lilac, peach, gray).
@@ -42,13 +42,13 @@ i18next in `i18n/`. Languages: `cs, de, en, es, fr, hr, id, it, ja, pl, pt, uk`.
 - `utils/` — pure helpers. `validation.ts` and `numbers.ts` are kept at 100% test coverage.
 - `services/` — side-effectful integrations: Firebase Analytics/Crashlytics, notifications, widgets, consent (GDPR/AdMob).
 - `hooks/` — shared React hooks (water, lifecycle, haptics, notification listeners).
-- `components/` — feature components at root; UI primitives in `components/ui/`; sub-folders for `ads/`, `onboarding/`, `skeletons/`.
+- `components/` — feature components at root; UI primitives in `components/ui/`; sub-folders for `ads/`, `onboarding/`, `setup/`, `skeletons/`.
 - `widgets/{ios,android}` + `modules/hydration-widget` — native home-screen widgets and the bridging Expo module. See `utils/sharedData.ts` for the data bridge.
 
 ### Notable Integrations
 - Firebase: `@react-native-firebase/{app,analytics,crashlytics}` — config in `google-services.json` / `GoogleService-Info.plist`.
 - AdMob: `react-native-google-mobile-ads` with consent flow in `services/consentService.ts` and UI in `components/ads/`.
-- Bottom sheets via `@gorhom/bottom-sheet`; charts via `react-native-gifted-charts`; PDF export via `expo-print` (see `utils/pdfExport.ts`).
+- Bottom sheets via `@gorhom/bottom-sheet`; charts via `react-native-gifted-charts`.
 
 ## Testing
 

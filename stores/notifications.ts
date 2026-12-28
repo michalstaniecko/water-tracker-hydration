@@ -22,9 +22,7 @@ import {
   DEFAULT_REMINDERS_ENABLED,
   REMINDER_INTERVALS,
   ReminderInterval,
-  MAX_NOTIFICATION_OPTIONS,
-  MaxNotificationOption,
-  DEFAULT_MAX_NOTIFICATIONS,
+  MAX_NOTIFICATIONS_BEFORE_DRINK,
 } from "@/constants/notifications";
 
 /**
@@ -43,8 +41,6 @@ type NotificationsState = {
   lastDrinkTimestamp: string | null;
   /** Number of notifications fired since last drink */
   notificationsSinceLastDrink: number;
-  /** Maximum notifications before next drink (0 = unlimited) */
-  maxNotifications: MaxNotificationOption;
   /** Number of notifications scheduled in the last batch */
   scheduledCount: number;
 };
@@ -119,10 +115,6 @@ type NotificationsActions = {
    */
   onNotificationReceived: () => void;
   /**
-   * Sets the maximum notifications before next drink.
-   */
-  setMaxNotifications: (max: MaxNotificationOption) => Promise<void>;
-  /**
    * Corrects the notification counter based on scheduled notifications
    * remaining (used when returning from background).
    */
@@ -136,7 +128,6 @@ const initialState: NotificationsState = {
   lastScheduledTime: null,
   lastDrinkTimestamp: null,
   notificationsSinceLastDrink: 0,
-  maxNotifications: DEFAULT_MAX_NOTIFICATIONS,
   scheduledCount: 0,
 };
 
@@ -153,7 +144,6 @@ function getStateToPersist(
     lastScheduledTime: state.lastScheduledTime,
     lastDrinkTimestamp: state.lastDrinkTimestamp,
     notificationsSinceLastDrink: state.notificationsSinceLastDrink,
-    maxNotifications: state.maxNotifications,
     scheduledCount: state.scheduledCount,
   };
 }
@@ -218,16 +208,6 @@ export const useNotificationsStore = create<
           ) {
             validatedData.notificationsSinceLastDrink =
               parsedData.notificationsSinceLastDrink;
-          }
-
-          // Validate maxNotifications (backward compat)
-          if (
-            typeof parsedData.maxNotifications === "number" &&
-            MAX_NOTIFICATION_OPTIONS.includes(
-              parsedData.maxNotifications as MaxNotificationOption
-            )
-          ) {
-            validatedData.maxNotifications = parsedData.maxNotifications;
           }
 
           // Validate scheduledCount (backward compat)
@@ -338,7 +318,6 @@ export const useNotificationsStore = create<
         permissionStatus,
         lastDrinkTimestamp,
         notificationsSinceLastDrink,
-        maxNotifications,
       } = get();
 
       if (!enabled || permissionStatus !== "granted") {
@@ -350,7 +329,7 @@ export const useNotificationsStore = create<
         startHour,
         endHour,
         lastDrinkTimestamp,
-        maxNotifications,
+        maxNotifications: MAX_NOTIFICATIONS_BEFORE_DRINK,
         notificationsSinceLastDrink,
         title,
         body,
@@ -423,7 +402,7 @@ export const useNotificationsStore = create<
           startHour,
           endHour,
           lastDrinkTimestamp: timestamp,
-          maxNotifications: currentState.maxNotifications,
+          maxNotifications: MAX_NOTIFICATIONS_BEFORE_DRINK,
           notificationsSinceLastDrink: 0,
           title,
           body,
@@ -458,21 +437,6 @@ export const useNotificationsStore = create<
         component: "NotificationsStore",
       });
     });
-  },
-
-  setMaxNotifications: async (max: MaxNotificationOption) => {
-    try {
-      set({ maxNotifications: max });
-
-      const currentState = get();
-      await persistState(currentState);
-    } catch (error) {
-      logError(error, {
-        operation: "setMaxNotifications",
-        component: "NotificationsStore",
-        data: { max },
-      });
-    }
   },
 
   correctNotificationCount: async () => {

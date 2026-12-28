@@ -1,6 +1,5 @@
 import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
-import { useSetupStore } from "@/stores/setup";
 import { logWarning } from "@/utils/errorLogging";
 
 export type HapticType =
@@ -17,7 +16,6 @@ export const IS_HAPTICS_SUPPORTED = Platform.OS === "ios" || Platform.OS === "an
 
 /**
  * Core function that executes the haptic feedback
- * Extracted to avoid code duplication between hook and standalone function
  */
 async function executeHaptic(type: HapticType): Promise<void> {
   switch (type) {
@@ -48,7 +46,6 @@ async function executeHaptic(type: HapticType): Promise<void> {
 /**
  * Hook for haptic feedback functionality
  * Provides different types of haptic feedback that can be triggered
- * Respects user preference for haptic feedback (can be disabled in settings)
  *
  * @returns Object containing:
  * - triggerHaptic: Generic function to trigger any haptic type
@@ -56,13 +53,10 @@ async function executeHaptic(type: HapticType): Promise<void> {
  * - notificationSuccess/Warning/Error: Convenience methods for notification feedback
  * - selection: Convenience method for selection feedback
  * - isHapticsSupported: Whether the platform supports haptics
- * - isEnabled: Current user preference for haptics
  */
 export function useHaptics() {
-  const { hapticsEnabled } = useSetupStore();
-
   const triggerHaptic = async (type: HapticType): Promise<void> => {
-    if (!hapticsEnabled || !IS_HAPTICS_SUPPORTED) {
+    if (!IS_HAPTICS_SUPPORTED) {
       return;
     }
 
@@ -91,35 +85,5 @@ export function useHaptics() {
     notificationError: (): Promise<void> => triggerHaptic("notificationError"),
     selection: (): Promise<void> => triggerHaptic("selection"),
     isHapticsSupported: IS_HAPTICS_SUPPORTED,
-    isEnabled: hapticsEnabled,
   };
-}
-
-/**
- * Standalone function for triggering haptics outside of React components
- * Used in stores or other non-component contexts
- * @param type - The type of haptic feedback to trigger
- * @param enabled - Whether haptics are enabled (should be passed from store)
- */
-export async function triggerHapticFeedback(
-  type: HapticType,
-  enabled: boolean = true
-): Promise<void> {
-  if (!enabled || !IS_HAPTICS_SUPPORTED) {
-    return;
-  }
-
-  try {
-    await executeHaptic(type);
-  } catch (error) {
-    // Silently fail in production - haptics is not critical functionality
-    // Log warning in dev mode for debugging
-    if (__DEV__) {
-      logWarning(`Haptic feedback failed: ${type}`, {
-        operation: "triggerHapticFeedback",
-        component: "useHaptics",
-        data: { type, error: error instanceof Error ? error.message : String(error) },
-      });
-    }
-  }
 }

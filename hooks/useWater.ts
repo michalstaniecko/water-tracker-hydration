@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useWaterStore } from "@/stores/water";
 import { useSetupStore } from "@/stores/setup";
-import { useGamificationStore } from "@/stores/gamification";
 import { useNotificationsStore } from "@/stores/notifications";
 import { roundBy } from "@/utils/numbers";
 import { logError } from "@/utils/errorLogging";
@@ -28,7 +27,6 @@ export async function rescheduleNotificationsAfterDrink(): Promise<void> {
 export function useWater() {
   const waterStore = useWaterStore();
   const setupStore = useSetupStore();
-  const gamificationStore = useGamificationStore();
 
   const computeLeftToDrink = () => {
     const todayWater = waterStore.getTodayWater();
@@ -56,7 +54,6 @@ export function useWater() {
         MAX_DAILY_WATER,
       );
       await waterStore.setTodayWater(newCurrentWater.toString());
-      gamificationStore.checkAndUnlockAchievements().catch(() => {});
 
       // Reschedule notifications anchored to this drink
       await rescheduleNotificationsAfterDrink();

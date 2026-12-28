@@ -10,7 +10,7 @@ import {
   BottomSheetModal,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
-import { Label } from "@/components/ui/Label";
+import { SettingsIcon, SettingsRow } from "@/components/ui/SettingsList";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 type Option = {
@@ -23,13 +23,16 @@ export type ModalPickerProps = {
   options: Option[];
   onSelect: (value: string) => void;
   value?: string;
+  icon?: SettingsIcon;
 };
 
+/** Settings row that opens a bottom sheet with the available options. */
 export const ModalPicker = ({
   options,
   onSelect,
   label,
   value: initValue,
+  icon,
 }: ModalPickerProps) => {
   const { t } = useTranslation();
   const { bottom } = useSafeAreaInsets();
@@ -37,6 +40,7 @@ export const ModalPicker = ({
   const themeColors = useThemeColors();
 
   const handleSelect = (value: string) => {
+    ref.current?.close();
     onSelect(value);
   };
 
@@ -55,16 +59,12 @@ export const ModalPicker = ({
 
   return (
     <>
-      <Pressable onPress={() => ref.current?.present()}>
-        <Label>{label}</Label>
-        <Text
-          className={
-            "leading-[32px] py-0 border-b-2 border-gray-300 dark:border-gray-600 font-normal text-gray-900 dark:text-gray-100"
-          }
-        >
-          {options.find((option) => option.value === initValue)?.label}
-        </Text>
-      </Pressable>
+      <SettingsRow
+        label={label}
+        icon={icon}
+        value={options.find((option) => option.value === initValue)?.label}
+        onPress={() => ref.current?.present()}
+      />
       <BottomSheetModal
         backdropComponent={renderBackdrop}
         enablePanDownToClose={true}
@@ -82,7 +82,7 @@ export const ModalPicker = ({
               {label}
             </Text>
             <View className={"mt-3 mb-5"}>
-              {options.map((option, index) => (
+              {options.map((option) => (
                 <Item
                   key={option.value}
                   option={{ label: option.label, value: option.value }}
