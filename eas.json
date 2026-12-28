@@ -18,13 +18,30 @@
       "autoIncrement": true,
       "ios": {
         "image": "sdk-57"
+      },
+      "env": {
+        "APPLE_TEAM_ID": "8A9ZJPAGY8"
       }
     }
   },
   "submit": {
     "production": {
       "android": {
-        "releaseStatus": "draft"
+        "releaseStatus": "draft",
+        "serviceAccountKeyPath": "$GOOGLE_SERVICE_ACCOUNT_KEY_PATH"
+      },
+      "ios": {
+        "ascAppId": "6744620184",
+        "ascApiKeyPath": "$ASC_API_KEY_PATH",
+        "ascApiKeyId": "$ASC_API_KEY_ID",
+        "ascApiKeyIssuerId": "$ASC_API_KEY_ISSUER_ID"
+      }
+    },
+    "internal": {
+      "extends": "production",
+      "android": {
+        "track": "internal",
+        "releaseStatus": "completed"
       }
     }
   }

@@ -62,6 +62,12 @@ Clear Jest cache if tests behave unexpectedly: `npm test -- --clearCache`.
 
 GitHub Actions: `.github/workflows/ci.yml` — lint → test (with coverage) → integration. Triggers on push/PR to `main`/`develop` (note: real branches are `master`/`development` — workflow triggers may need updating).
 
+## Release (build + store upload)
+
+Two project skills, each driven by its own CLI script (run from the repo root):
+- `build-app` → `.claude/skills/build-app/scripts/build.sh` (`preflight`, `bump`, `build <ios|android|all> [--cloud]`, `last`). EAS Build, local by default; artifacts in `dist/release/<version>/`. Read its "Local builds" and "Troubleshooting" sections before building locally (certificate, Gradle memory, widget patch).
+- `release-to-stores` → `.claude/skills/release-to-stores/scripts/submit.sh` (`check`, `plan`, `submit ... --yes`). EAS Submit to Google Play / App Store Connect; always confirm the plan with the user before `--yes`.
+
 ## Code Review
 
 For code review use the `code-reviewer` agent via the Task tool (`subagent_type: "code-reviewer"`).
