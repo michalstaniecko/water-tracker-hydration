@@ -50,17 +50,6 @@
     "dateFormat": "DD/MM/YYYY",
     "languageCode": "en"
   },
-  "gamificationData": {
-    "achievements": [
-      { "id": "first_week", "title": "First 7 days", "achieved": true, "date": "2025-10-07" },
-      { "id": "consistent_30", "title": "30-day streak", "achieved": false }
-    ],
-    "notifications": [
-      { "id": "morning_reminder", "time": "09:00", "enabled": true },
-      { "id": "afternoon_reminder", "time": "14:00", "enabled": true },
-      { "id": "evening_reminder", "time": "20:00", "enabled": false }
-    ]
-  },
   "onboardingData": {
     "status": "completed"
   },

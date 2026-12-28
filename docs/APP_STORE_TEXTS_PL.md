@@ -1,48 +1,42 @@
 # Teksty App Store - Water Tracker Hydration App (PL)
 
-## Tekst promocyjny (max 170 znakow)
+## Tekst promocyjny (max 170 znaków)
 
 ```
-Nawadniaj sie z nowym designem, widgetami na ekranie glownym i 11 osiagnieciami do odblokowania. Sledz picie wody, buduj serie i osiagaj cele bez wysilku.
+Pij w tempie swojego dnia. Jedno koło pokazuje, ile już wypito i ile brakuje o tej porze. Do tego szybkie przyciski, przypomnienia i widżet.
 ```
 
-_(155 znakow)_
+_(140 znaków)_
 
 ---
 
-## Opis (max 4000 znakow)
+## Opis (max 4000 znaków)
 
 ```
-Water Tracker sprawia, ze nawadnianie jest proste, przyjemne i motywujace. Niezaleznie od tego, czy chcesz wybudowac zdrowy nawyk picia wody, czy sledzic dzienna ilosc z precyzja, ta aplikacja daje Ci wszystko, czego potrzebujesz w przejrzystym interfejsie.
+Water Tracker pomaga pić wodę regularnie i bez wysiłku. Ustaw dzienny cel, zapisuj picie jednym dotknięciem i od razu sprawdzaj, czy pijesz w tempie swojego dnia.
 
-PIEKNY PULPIT
-Duzy kolowy pierscien postepu pokazuje Twoje dzienne nawodnienie na pierwszy rzut oka. Obserwuj, jak sie wypelnia w ciagu dnia, zmieniajac kolor na zielony z ptaszkiem, gdy osiagniesz cel. Pasek postepu dnia sledzi Twoje aktywne godziny, abys mogl rownomiernie rozlozyc picie.
+PIJ W TEMPIE SWOJEGO DNIA
+Jedno duże koło pokazuje, ile wody już wypito i ile powinno być wypite o tej porze. Gdy tempo spada, brakująca część świeci się na pomarańczowo, a aplikacja podpowiada kolejną szklankę. Gdy tempo jest dobre, widać, o której wypić następną. Po zakończeniu dnia aplikacja nie zachęca do nadrabiania na noc.
 
-ELASTYCZNE DODAWANIE WODY
-Dodawaj wode po swojemu. Uzyj konfigurowalnych przyciskow szybkich akcji dla ulubionych ilosci — szklanka, butelka, puszka lub stworzony przez Ciebie. Potrzebujesz precyzji? Otwierz picker i ustaw dokladna ilosc. Mozesz tez usunac wpisy, jesli cos dodasz przez pomylke.
+ZAPIS JEDNYM DOTKNIĘCIEM
+Używaj szybkich przycisków dla szklanki, butelki i puszki albo dodaj własne ilości. Potrzebujesz innej? Wybierz dokładną wartość z listy. Pomyłkę łatwo odjąć.
 
-WIDGETY NA EKRANIE GLOWNYM
-Miej nawadnianie zawsze na widoku dzieki natywnym widgetom na iOS i Androida. Sprawdzaj postep, aktualna serie i cel dzienny bez otwierania aplikacji. Sredni widget pozwala dodac wode jednym dotknieciem, wprost z ekranu glownego.
+WIDŻETY NA EKRANIE GŁÓWNYM
+Sprawdzaj dzisiejszy postęp i cel bez otwierania aplikacji. Średni widżet pozwala też dodać szklankę jednym dotknięciem.
 
-11 OSIAGNIEC DO ODBLOKOWANIA
-Utrzymuj motywacje dzieki wbudowanemu systemowi osiagniec. Zdobywaj odznaki za pierwsza szlanke, serie 3, 7, 14 i 30 dni, realizacje celow tygodniowych i miesiecznych oraz kamienie milowe 10, 50 i 100 litrow. Powiadomienia w aplikacji swietuja kazde odblokowanie.
+PRZYPOMNIENIA, KTÓRE NIE MĘCZĄ
+Wybierz przypomnienie co 1, 2 lub 3 godziny w godzinach aktywności. Każde zapisane picie przesuwa następne przypomnienie, a po trzech bez reakcji aplikacja milknie do kolejnego wypicia.
 
-SZCZEGOLOWE STATYSTYKI I TRENDY
-Sledz postepy w czasie w widokach tygodniowych, miesiecznych i calkowitych. Sprawdzaj srednie spozycie, laczna konsumpcje, wskaznik realizacji celu i aktualna serie. Analiza trendow porownuje biezacy okres z poprzednim, abys zawsze wiedzial, czy robisz postepy.
+CZYTELNE STATYSTYKI
+Zobacz tydzień lub miesiąc na wykresie, a do tego średnią, odsetek dni z osiągniętym celem i aktualną passę. Pełna historia jest pod ręką.
 
-INTELIGENTNE PRZYPOMNIENIA
-Ustaw przypomnienia co 1, 2 lub 3 godziny w czasie aktywnych godzin. Kontroluj liczbe powiadomien przed nastepnym piciem. Przypomnienia automatycznie sie przestawiaja po zalogowaniu wody, wiec nigdy nie sa nachalne.
+TWOJE DANE
+Historia picia jest przechowywana na Twoim urządzeniu, a konto nie jest potrzebne. W każdej chwili możesz wyeksportować kopię zapasową i wczytać ją na nowym telefonie.
 
-PELNA KONTROLA NAD DANYMI
-Twoje dane naleza do Ciebie. Automatyczne codzienne kopie zapasowe chronia historie. Eksportuj wszystko jako JSON (pelna kopia) lub CSV (do arkuszy kalkulacyjnych). Importuj dane w dowolnym momencie, aby przywrocic lub przeniesc miedzy urzadzeniami.
+DOPASOWANA DO CIEBIE
+Ustaw dzienny cel, pojemność szklanki i godziny aktywności. Wybierz jasny lub ciemny motyw i jeden z 12 języków.
 
-PELNA PERSONALIZACJA
-Ustaw dzienny cel, pojemnosc szklanki i aktywne godziny. Dodaj do 10 wlasnych przyciskow szybkich akcji z etykietami i ilosciami. Wybierz jezyk, format daty i przelacz wibracje dotykowe. Dostosuj aplikacje do siebie.
-
-PRYWATNOSC NA PIERWSZYM MIEJSCU
-Wszystkie dane pozostaja na Twoim urzadzeniu. Bez konta. Bez wysylania danych na serwery. Tylko Ty i Twoja woda.
-
-Stworzone z miloscia dla ludzi, ktorzy chca pic wiecej wody.
+Po trochu, przez cały dzień.
 ```
 
 ---
@@ -50,38 +44,22 @@ Stworzone z miloscia dla ludzi, ktorzy chca pic wiecej wody.
 ## Co nowego w tej wersji
 
 ```
-CALKOWICIE NOWY DESIGN
+PROŚCIEJ I CZYTELNIEJ
 
-Ta aktualizacja przynosi swiezy, nowoczesny wyglad na kazdym ekranie:
+- Koło pokazuje teraz, czy pijesz w tempie swojego dnia i ile powinno być już wypite
+- Wszystkie ustawienia są na jednym, uporządkowanym ekranie
+- Przycisk „Szklanka” i pojemność szklanki to teraz jedno ustawienie
+- Przy pierwszym uruchomieniu pytamy tylko o dzienny cel
 
-- Nowa paleta kolorow inspirowana oceanem z uspokajacymi odcieniami niebieskiego, zielonego i miety
-- Przeprojektowany kolowy pierscien postepu z cieniem dla efektu premium
-- Nowy system dodawania wody oparty na modalu, zastepujacy stary rzad przyciskow — czysciej i intuicyjniej
-- Dopracowana typografia, odstepy i hierarchia wizualna
-
-WIDGETY NA EKRANIE GLOWNYM
-
-Badz na biezaco bez otwierania aplikacji:
-
-- Widgety iOS w rozmiarze malym i srednim
-- Widget Androida z szybkim przyciskiem dodawania wody
-- Sprawdzaj postep, serie i cel dzienny na pierwszy rzut oka
-- Dodawaj wode jednym dotknieciem z poziomu sredniegio widgetu
-
-DODATKOWE ULEPSZENIA
-
-- Plynniejsze animacje i przejscia
-- Lepsza obsluga dostepnosci
-- Optymalizacja wydajnosci
-- Poprawki bledow i stabilnosci
+Usunęliśmy to, co przeszkadzało: osiągnięcia, karty powitalne, eksport CSV i rzadko używane statystyki. Historia picia zostaje bez zmian, a pliki kopii zapasowej nadal działają.
 ```
 
 ---
 
-## Slowa kluczowe (max 100 znakow, oddzielone przecinkami)
+## Słowa kluczowe (max 100 znaków, oddzielone przecinkami)
 
 ```
 picie wody,nawadnianie,tracker wody,przypomnienie,cel dzienny,zdrowie,nawyk,seria,widget,hydration
 ```
 
-_(99 znakow)_
+_(98 znaków)_

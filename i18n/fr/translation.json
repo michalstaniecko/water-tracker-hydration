@@ -1,13 +1,6 @@
 {
-  "welcome": "Bienvenue dans notre application !",
-  "dailyRequirement": "Besoin quotidien",
-  "leftToDrink": "Reste à boire",
-  "currentTime": "Heure actuelle",
   "dayStart": "Début",
   "dayEnd": "Fin",
-  "todayWaterAmount": "Quantité d'eau aujourd'hui",
-  "addWaterButton": "Ajouter {{capacity}}ml",
-  "removeWaterButton": "Retirer {{capacity}}ml",
   "close": "Fermer",
   "confirm": "Confirmer",
   "cancel": "Annuler",

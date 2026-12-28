@@ -1,8 +1,3 @@
 {
-  "privacySettings": "Configurações de privacidade",
-  "manageConsent": "Gerenciar preferências de anúncios",
-  "consentDescription": "Você pode alterar suas preferências de anúncios a qualquer momento.",
-  "adsEnabled": "Anúncios personalizados ativados",
-  "adsDisabled": "Anúncios personalizados desativados",
-  "learnMore": "Saiba mais sobre como usamos seus dados"
+  "privacySettings": "Configurações de privacidade"
 }

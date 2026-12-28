@@ -1,8 +1,3 @@
 {
-  "privacySettings": "Ustawienia prywatności",
-  "manageConsent": "Zarzadzaj preferencjami reklam",
-  "consentDescription": "Mozesz zmienic swoje preferencje reklamowe w dowolnym momencie.",
-  "adsEnabled": "Spersonalizowane reklamy wlaczone",
-  "adsDisabled": "Spersonalizowane reklamy wylaczone",
-  "learnMore": "Dowiedz sie wiecej o tym, jak wykorzystujemy Twoje dane"
+  "privacySettings": "Ustawienia prywatności"
 }

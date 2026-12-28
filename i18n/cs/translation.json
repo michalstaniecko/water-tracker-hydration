@@ -1,13 +1,6 @@
 {
-  "welcome": "Vítejte v naší aplikaci!",
-  "dailyRequirement": "Denní požadavek",
-  "leftToDrink": "Zbývá vypít",
-  "currentTime": "Aktuální čas",
   "dayStart": "Začátek",
   "dayEnd": "Konec",
-  "todayWaterAmount": "Dnešní množství vody",
-  "addWaterButton": "Přidat {{capacity}}ml",
-  "removeWaterButton": "Odebrat {{capacity}}ml",
   "close": "Zavřít",
   "confirm": "Potvrdit",
   "cancel": "Zrušit",

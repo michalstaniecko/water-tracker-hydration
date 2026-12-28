@@ -4,10 +4,5 @@
   "exportSuccess": "Dados exportados com sucesso",
   "exportError": "Falha ao exportar dados",
   "importSuccess": "Dados importados com sucesso",
-  "importError": "Falha ao importar dados",
-  "fileReadError": "Falha ao ler o arquivo",
-  "fileWriteError": "Falha ao gravar o arquivo",
-  "invalidFileFormat": "Formato de arquivo inválido",
-  "networkError": "Erro de rede. Verifique sua conexão.",
-  "unknownError": "Ocorreu um erro desconhecido"
+  "importError": "Falha ao importar dados"
 }

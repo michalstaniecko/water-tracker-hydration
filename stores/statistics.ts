@@ -10,14 +10,11 @@ export type PeriodType = "week" | "month";
 export type DailyStats = {
   date: string;
   amount: number;
-  percentage: number;
 };
 
 export type PeriodStats = {
   average: number;
-  total: number;
   daysTracked: number;
-  goalMet: number;
   goalMetPercentage: number;
   dailyData: DailyStats[];
 };
@@ -40,9 +37,7 @@ export const useStatisticsStore = create<StatisticsStore>(() => ({
     if (!history) {
       return {
         average: 0,
-        total: 0,
         daysTracked: 0,
-        goalMet: 0,
         goalMetPercentage: 0,
         dailyData: [],
       };
@@ -59,7 +54,6 @@ export const useStatisticsStore = create<StatisticsStore>(() => ({
       const date = startDate.add(i, "day").format(DEFAULT_DATE_FORMAT);
       const waterStr = history[date]?.water || "0";
       const amount = parseInt(waterStr) || 0;
-      const percentage = minimumWater > 0 ? Math.round((amount / minimumWater) * 100) : 0;
 
       if (amount > 0) {
         daysTracked++;
@@ -72,7 +66,6 @@ export const useStatisticsStore = create<StatisticsStore>(() => ({
       dailyData.push({
         date,
         amount,
-        percentage,
       });
     }
 
@@ -81,9 +74,7 @@ export const useStatisticsStore = create<StatisticsStore>(() => ({
 
     return {
       average,
-      total,
       daysTracked,
-      goalMet,
       goalMetPercentage,
       dailyData,
     };

@@ -4,10 +4,5 @@
   "exportSuccess": "Daten erfolgreich exportiert",
   "exportError": "Daten konnten nicht exportiert werden",
   "importSuccess": "Daten erfolgreich importiert",
-  "importError": "Daten konnten nicht importiert werden",
-  "fileReadError": "Datei konnte nicht gelesen werden",
-  "fileWriteError": "Datei konnte nicht geschrieben werden",
-  "invalidFileFormat": "Ungültiges Dateiformat",
-  "networkError": "Netzwerkfehler. Bitte überprüfe deine Verbindung.",
-  "unknownError": "Ein unbekannter Fehler ist aufgetreten"
+  "importError": "Daten konnten nicht importiert werden"
 }

@@ -129,16 +129,3 @@ export function Skeleton({
     />
   );
 }
-
-// For backwards compatibility - wrap content that uses Skeleton
-export function withSkeletonProvider<P extends object>(
-  Component: React.ComponentType<P>,
-) {
-  return function WrappedComponent(props: P) {
-    return (
-      <SkeletonProvider>
-        <Component {...props} />
-      </SkeletonProvider>
-    );
-  };
-}
