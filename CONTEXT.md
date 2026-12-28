@@ -18,6 +18,10 @@ _Avoid_: day (for the settings window), waking hours
 How much of today's Activity Hours has elapsed, as a percentage. Measures time, not intake.
 _Avoid_: goal progress
 
+**Pace**:
+Today's Daily Intake compared with the Daily Goal spread evenly over the Activity Hours. The user is behind once at least one Glass is due, and on track otherwise. Once Activity Hours end, nothing is due any more.
+_Avoid_: day progress (when intake is meant), schedule
+
 ### Intake
 
 **Daily Intake**:

@@ -16,6 +16,8 @@ type Props = {
   progress: number;
   trackColor: string;
   progressColor: string;
+  /** Second arc drawn under the progress, visible only where it reaches further */
+  underlay?: { progress: number; color: string };
   children?: React.ReactNode;
 };
 
@@ -25,6 +27,7 @@ export default function CircularProgress({
   progress,
   trackColor,
   progressColor,
+  underlay,
   children,
 }: Props) {
   const radius = (size - strokeWidth) / 2;
@@ -43,6 +46,15 @@ export default function CircularProgress({
       strokeDashoffset: offset,
     };
   });
+
+  const underlayProgress = underlay?.progress ?? 0;
+  const animatedUnderlay = useDerivedValue(() => {
+    return withTiming(underlayProgress, { duration: 600 });
+  }, [underlayProgress]);
+  const underlayProps = useAnimatedProps(() => ({
+    strokeDashoffset:
+      circumference - (animatedUnderlay.value / 100) * circumference,
+  }));
 
   return (
     <View
@@ -91,7 +103,7 @@ export default function CircularProgress({
           }}
         />
       )}
-      <Svg width={size} height={size}>
+      <Svg width={size} height={size} style={{ position: "relative" }}>
         <Circle
           cx={center}
           cy={center}
@@ -100,6 +112,21 @@ export default function CircularProgress({
           strokeWidth={strokeWidth}
           fill="none"
         />
+        {underlay && (
+          <AnimatedCircle
+            cx={center}
+            cy={center}
+            r={radius}
+            stroke={underlay.color}
+            strokeWidth={strokeWidth}
+            fill="none"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            animatedProps={underlayProps}
+            rotation={-90}
+            origin={`${center}, ${center}`}
+          />
+        )}
         <AnimatedCircle
           cx={center}
           cy={center}

@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import dayjs from "dayjs";
 import { DEFAULT_DATE_FORMAT } from "@/config/date";
 import * as Localization from "expo-localization";
 import { sanitizePositiveNumber, isValidTimeFormat } from "@/utils/validation";
@@ -56,7 +55,6 @@ type SetupActions = {
   setOption: (option: SetupOptions, value: number | string | {} | boolean | QuickAction[]) => Promise<void>;
   reset: () => Promise<void>;
   fetchOrInitData: () => Promise<void>;
-  getDayProgress: () => number;
   setQuickActions: (quickActions: QuickAction[]) => Promise<void>;
   updateQuickAction: (id: string, updates: Partial<QuickAction>) => Promise<void>;
 };
@@ -265,74 +263,6 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
         operation: 'reset',
         component: 'SetupStore',
       });
-    }
-  },
-  getDayProgress: () => {
-    try {
-      const { startHour, endHour } = get().day;
-      
-      // Validate time formats
-      if (!isValidTimeFormat(startHour) || !isValidTimeFormat(endHour)) {
-        logWarning('Invalid time format in day progress calculation', {
-          operation: 'getDayProgress',
-          component: 'SetupStore',
-          data: { startHour, endHour },
-        });
-        return 0;
-      }
-      
-      const endHourDate = dayjs(endHour, ["HH:mm", "H"], true);
-      const startHourDate = dayjs(startHour, ["HH:mm", "H"], true);
-      
-      if (!endHourDate.isValid() || !startHourDate.isValid()) {
-        logWarning('Invalid dayjs parsing in day progress', {
-          operation: 'getDayProgress',
-          component: 'SetupStore',
-          data: { startHour, endHour },
-        });
-        return 0;
-      }
-      
-      const endHourInMinutes = endHourDate.hour() * 60 + endHourDate.minute();
-      const startHourInMinutes = startHourDate.hour() * 60 + startHourDate.minute();
-      const fullDayInMinutes = endHourDate.diff(startHourDate, "minutes");
-      
-      if (fullDayInMinutes <= 0) {
-        logWarning('Invalid day duration in progress calculation', {
-          operation: 'getDayProgress',
-          component: 'SetupStore',
-          data: { startHour, endHour, fullDayInMinutes },
-        });
-        return 0;
-      }
-      
-      const now = dayjs();
-      const currentHour = now.hour();
-      const currentMinute = now.minute();
-      const currentTimeInMinutes = currentHour * 60 + currentMinute;
-      
-      if (currentTimeInMinutes <= startHourInMinutes) {
-        return 0;
-      }
-      if (currentTimeInMinutes >= endHourInMinutes) {
-        return 100;
-      }
-      
-      const progress = Math.round(
-        ((currentTimeInMinutes - startHourInMinutes) / fullDayInMinutes) * 100,
-      );
-      
-      if (!progress || progress < 0) {
-        return 0;
-      }
-      
-      return Math.min(progress, 100);
-    } catch (error) {
-      logError(error, {
-        operation: 'getDayProgress',
-        component: 'SetupStore',
-      });
-      return 0;
     }
   },
   setQuickActions: async (quickActions: QuickAction[]) => {
