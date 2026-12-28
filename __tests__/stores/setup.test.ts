@@ -44,40 +44,6 @@ describe("SetupStore - Input Field Behavior", () => {
     });
   });
 
-  describe("setMinimumWaterTemp", () => {
-    it("should allow empty string during editing without persisting", () => {
-      // Set initial value
-      useSetupStore.getState().setMinimumWaterTemp(String(DEFAULT_DAILY_GOAL));
-      expect(useSetupStore.getState().minimumWater).toBe(String(DEFAULT_DAILY_GOAL));
-
-      // Clear the field (empty string)
-      useSetupStore.getState().setMinimumWaterTemp("");
-
-      // Should allow empty string
-      expect(useSetupStore.getState().minimumWater).toBe("");
-      // Should not persist during editing
-      expect(AsyncStorage.setItem).not.toHaveBeenCalled();
-    });
-
-    it("should allow partial values during editing", () => {
-      // User starts typing a new value
-      useSetupStore.getState().setMinimumWaterTemp("1");
-      expect(useSetupStore.getState().minimumWater).toBe("1");
-
-      useSetupStore.getState().setMinimumWaterTemp("16");
-      expect(useSetupStore.getState().minimumWater).toBe("16");
-
-      useSetupStore.getState().setMinimumWaterTemp("160");
-      expect(useSetupStore.getState().minimumWater).toBe("160");
-
-      useSetupStore.getState().setMinimumWaterTemp("1600");
-      expect(useSetupStore.getState().minimumWater).toBe("1600");
-
-      // Should not persist during editing
-      expect(AsyncStorage.setItem).not.toHaveBeenCalled();
-    });
-  });
-
   describe("setGlassCapacity", () => {
     it("should sanitize and persist value", async () => {
       await useSetupStore.getState().setGlassCapacity("300");
@@ -89,37 +55,6 @@ describe("SetupStore - Input Field Behavior", () => {
       await useSetupStore.getState().setGlassCapacity("");
       expect(useSetupStore.getState().glassCapacity).toBe(String(DEFAULT_GLASS_CAPACITY));
       expect(AsyncStorage.setItem).toHaveBeenCalled();
-    });
-  });
-
-  describe("setGlassCapacityTemp", () => {
-    it("should allow empty string during editing without persisting", () => {
-      // Set initial value
-      useSetupStore.getState().setGlassCapacityTemp(String(DEFAULT_GLASS_CAPACITY));
-      expect(useSetupStore.getState().glassCapacity).toBe(String(DEFAULT_GLASS_CAPACITY));
-
-      // Clear the field (empty string)
-      useSetupStore.getState().setGlassCapacityTemp("");
-
-      // Should allow empty string
-      expect(useSetupStore.getState().glassCapacity).toBe("");
-      // Should not persist during editing
-      expect(AsyncStorage.setItem).not.toHaveBeenCalled();
-    });
-
-    it("should allow partial values during editing", () => {
-      // User starts typing a new value
-      useSetupStore.getState().setGlassCapacityTemp("3");
-      expect(useSetupStore.getState().glassCapacity).toBe("3");
-
-      useSetupStore.getState().setGlassCapacityTemp("30");
-      expect(useSetupStore.getState().glassCapacity).toBe("30");
-
-      useSetupStore.getState().setGlassCapacityTemp("300");
-      expect(useSetupStore.getState().glassCapacity).toBe("300");
-
-      // Should not persist during editing
-      expect(AsyncStorage.setItem).not.toHaveBeenCalled();
     });
   });
 
@@ -188,6 +123,57 @@ describe("SetupStore - Input Field Behavior", () => {
 
       expect(useSetupStore.getState().glassCapacity).toBe("300");
       expect(useSetupStore.getState().minimumWater).toBe("1500");
+    });
+  });
+
+  describe("Glass Quick Action", () => {
+    const glassAmount = () =>
+      useSetupStore.getState().quickActions.find((a) => a.id === "glass")
+        ?.amount;
+
+    const load = async (glassCapacity: string, actionAmount: number) => {
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
+        JSON.stringify({
+          glassCapacity,
+          quickActions: [
+            {
+              id: "glass",
+              amount: actionAmount,
+              labelKey: "quickActionGlass",
+              enabled: true,
+            },
+          ],
+        }),
+      );
+      await useSetupStore.getState().fetchOrInitData();
+    };
+
+    it("follows the Glass size", async () => {
+      await useSetupStore.getState().setGlassCapacity("300");
+      expect(glassAmount()).toBe(300);
+    });
+
+    it("changes the Glass size when edited", async () => {
+      await useSetupStore.getState().updateQuickAction("glass", { amount: 400 });
+      expect(useSetupStore.getState().glassCapacity).toBe("400");
+      expect(glassAmount()).toBe(400);
+    });
+
+    it("does not change the Glass size when another action is edited", async () => {
+      await useSetupStore.getState().updateQuickAction("can", { amount: 400 });
+      expect(useSetupStore.getState().glassCapacity).toBe(
+        String(DEFAULT_GLASS_CAPACITY),
+      );
+    });
+
+    it.each([
+      ["only the Glass size was changed", "300", 250, 300],
+      ["only the Quick Action was changed", "250", 400, 400],
+      ["both were changed", "300", 400, 400],
+    ])("reconciles data where %s", async (_, capacity, amount, expected) => {
+      await load(capacity, amount);
+      expect(useSetupStore.getState().glassCapacity).toBe(String(expected));
+      expect(glassAmount()).toBe(expected);
     });
   });
 });

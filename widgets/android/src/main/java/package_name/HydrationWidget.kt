@@ -7,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
 import kotlin.math.roundToInt
@@ -51,10 +50,8 @@ class HydrationWidget : AppWidgetProvider() {
             var todayWater = 0
             var dailyGoal = 2000
             var percentage = 0f
-            var streak = 0
             var glassCapacity = 250
             var goalText = "of ${dailyGoal}ml"
-            var streakText = "$streak day streak"
 
             if (jsonString != null) {
                 try {
@@ -62,10 +59,8 @@ class HydrationWidget : AppWidgetProvider() {
                     todayWater = json.optInt("todayWater", 0)
                     dailyGoal = json.optInt("dailyGoal", 2000)
                     percentage = json.optDouble("percentage", 0.0).toFloat()
-                    streak = json.optInt("streak", 0)
                     glassCapacity = json.optInt("glassCapacity", 250)
                     goalText = json.optString("goalText", "of ${dailyGoal}ml")
-                    streakText = json.optString("streakText", "$streak day streak")
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
@@ -81,14 +76,6 @@ class HydrationWidget : AppWidgetProvider() {
 
             // Update progress bar
             views.setProgressBar(R.id.progress_ring, 100, percentage.roundToInt(), false)
-
-            // Show/hide streak
-            if (streak > 0) {
-                views.setViewVisibility(R.id.streak_container, View.VISIBLE)
-                views.setTextViewText(R.id.streak_text, streakText)
-            } else {
-                views.setViewVisibility(R.id.streak_container, View.GONE)
-            }
 
             // Set up add water button with deep link
             val addWaterIntent = Intent(Intent.ACTION_VIEW).apply {

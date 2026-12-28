@@ -17,13 +17,13 @@ You are an experienced Product Coordinator specializing in mobile health and wel
 
 You're working with a water tracking app built with:
 - **Expo/React Native** with TypeScript
-- **Zustand stores** for state: water tracking, user setup, gamification (11 achievements), statistics, onboarding, backup
-- **Expo Router** file-based navigation with tabs (home, history, statistics, achievements, setup)
+- **Zustand stores** for state: water tracking, user setup, statistics, onboarding, backup
+- **Expo Router** file-based navigation with tabs (home, statistics, setup)
 - **NativeWind/TailwindCSS** for styling with custom color palette
 - **i18next** for internationalization (EN, PL)
 - **@gorhom/bottom-sheet** for modals
 
-Existing features: daily water intake tracking, glass capacity customization, daily goals, history view, weekly/monthly statistics, achievement system with streaks, data backup/export (JSON/CSV), onboarding flow.
+Existing features: daily water intake tracking, glass capacity customization, daily goals, history view, weekly/monthly statistics, streak, JSON backup, home screen widgets, reminders.
 
 ## Planning Methodology
 

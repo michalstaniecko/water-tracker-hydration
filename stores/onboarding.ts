@@ -4,113 +4,51 @@ import { logError } from "@/utils/errorLogging";
 
 export type Status = "completed" | "in-progress";
 
-type OnboardingStateProps = {
+type OnboardingStore = {
+  /** "in-progress" until the user has answered or dismissed the goal question */
   status: Status;
-  currentTipId?: number;
-};
-
-type OnBoardingActionsProps = {
   setStatus: (status: Status) => Promise<void>;
-  setCurrentTipId?: (tipId: number) => void;
-  setNextTipId: () => void;
-  setPreviousTipId: () => void;
   setCompleted: () => Promise<void>;
-
-  getIsShown: () => boolean;
-  getIsShownTip: (tipId: number) => boolean;
-
   fetchOrInitData: () => Promise<void>;
 };
 
-type OnboardingStoreProps = OnboardingStateProps & OnBoardingActionsProps;
-
 const storageKey = "onboardingCompleted";
 
-export const useOnboardingStore = create<OnboardingStoreProps>((set, get) => ({
+export const useOnboardingStore = create<OnboardingStore>((set, get) => ({
+  // Until storage is read, assume completed so returning users see no flash
   status: "completed",
-  currentTipId: 0,
 
   setStatus: async (status: Status) => {
-    set({ status, currentTipId: 0 });
+    set({ status });
     try {
       await AsyncStorage.setItem(storageKey, JSON.stringify(status));
     } catch (error) {
       logError(error, {
-        operation: 'setStatus',
-        component: 'OnboardingStore',
+        operation: "setStatus",
+        component: "OnboardingStore",
         data: { status },
       });
     }
   },
 
-  setCurrentTipId: (tipId: number) => {
-    set({ currentTipId: tipId });
-  },
-
-  setNextTipId: () => {
-    const nextTipId = (get().currentTipId || 0) + 1;
-    set({ currentTipId: nextTipId });
-  },
-
-  setPreviousTipId: () => {
-    const previousTipId = (get().currentTipId || 0) - 1;
-    if (previousTipId >= 0) {
-      set({ currentTipId: previousTipId });
-    }
-  },
-
-  setCompleted: async () => {
-    set({ status: "completed", currentTipId: 0 });
-    try {
-      await AsyncStorage.setItem(storageKey, JSON.stringify("completed"));
-    } catch (error) {
-      logError(error, {
-        operation: 'setCompleted',
-        component: 'OnboardingStore',
-      });
-    }
-  },
+  setCompleted: () => get().setStatus("completed"),
 
   fetchOrInitData: async () => {
     try {
       const data = await AsyncStorage.getItem(storageKey);
-      if (data !== null) {
-        const parsedData = JSON.parse(data);
-        
-        // Validate that the parsed data is a valid status
-        if (parsedData === "completed" || parsedData === "in-progress") {
-          set({ status: parsedData });
-        } else {
-          // Invalid data, reinitialize
-          await get().setStatus("in-progress");
-        }
+      const status = data === null ? null : JSON.parse(data);
+
+      if (status === "completed" || status === "in-progress") {
+        set({ status });
       } else {
         await get().setStatus("in-progress");
       }
     } catch (error) {
       logError(error, {
-        operation: 'fetchOrInitData',
-        component: 'OnboardingStore',
+        operation: "fetchOrInitData",
+        component: "OnboardingStore",
       });
-      
-      // Set default status on error
-      try {
-        await get().setStatus("in-progress");
-      } catch (setError) {
-        // If even setting fails, just update the state
-        set({ status: "in-progress" });
-      }
+      await get().setStatus("in-progress");
     }
-  },
-
-  getIsShown: () => {
-    return get().status === "in-progress";
-  },
-
-  getIsShownTip: (tipId: number) => {
-    if (get().status === "completed") {
-      return false;
-    }
-    return get().currentTipId === tipId;
   },
 }));

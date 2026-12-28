@@ -6,7 +6,6 @@ import {
 } from '../widgetService';
 import { useWaterStore } from '@/stores/water';
 import { useSetupStore } from '@/stores/setup';
-import { useStatisticsStore } from '@/stores/statistics';
 import { getToday } from '@/utils/date';
 import {
   writeWidgetData,
@@ -17,7 +16,6 @@ import { logError, logInfo } from '@/utils/errorLogging';
 
 jest.mock('@/stores/water');
 jest.mock('@/stores/setup');
-jest.mock('@/stores/statistics');
 jest.mock('@/utils/date');
 jest.mock('@/utils/sharedData');
 jest.mock('@/utils/errorLogging', () => ({
@@ -28,8 +26,6 @@ jest.mock('@/plugins/i18n', () => ({
   t: jest.fn((key: string, opts?: any) => {
     const translations: Record<string, string> = {
       widgetGoalOf: `of ${opts?.goal}ml`,
-      dayStreak: 'day streak',
-      daysStreak: 'days streak',
     };
     return translations[key] || key;
   }),
@@ -44,7 +40,6 @@ const mockLogInfo = logInfo as jest.MockedFunction<typeof logInfo>;
 
 const mockGetTodayWater = jest.fn();
 const mockSetTodayWater = jest.fn();
-const mockGetCurrentStreak = jest.fn();
 
 describe('widgetService', () => {
   beforeEach(() => {
@@ -52,7 +47,6 @@ describe('widgetService', () => {
 
     mockGetTodayWater.mockReturnValue('1000');
     mockSetTodayWater.mockResolvedValue(undefined);
-    mockGetCurrentStreak.mockReturnValue(5);
 
     (useWaterStore.getState as jest.Mock).mockReturnValue({
       getTodayWater: mockGetTodayWater,
@@ -63,10 +57,6 @@ describe('widgetService', () => {
     (useSetupStore.getState as jest.Mock).mockReturnValue({
       minimumWater: '2000',
       glassCapacity: '250',
-    });
-
-    (useStatisticsStore.getState as jest.Mock).mockReturnValue({
-      getCurrentStreak: mockGetCurrentStreak,
     });
 
     mockGetToday.mockReturnValue('2026-01-28');
@@ -84,7 +74,6 @@ describe('widgetService', () => {
           todayWater: 1000,
           dailyGoal: 2000,
           percentage: 50,
-          streak: 5,
           glassCapacity: 250,
           dateKey: '2026-01-28',
         })
@@ -185,24 +174,6 @@ describe('widgetService', () => {
       );
     });
 
-    it('should include streakText in widget data', async () => {
-      await syncToWidget();
-      expect(mockWriteWidgetData).toHaveBeenCalledWith(
-        expect.objectContaining({
-          streakText: '5 days streak',
-        })
-      );
-    });
-
-    it('should use singular dayStreak when streak is 1', async () => {
-      mockGetCurrentStreak.mockReturnValue(1);
-      await syncToWidget();
-      expect(mockWriteWidgetData).toHaveBeenCalledWith(
-        expect.objectContaining({
-          streakText: '1 day streak',
-        })
-      );
-    });
   });
 
   describe('syncFromWidget', () => {
@@ -217,7 +188,6 @@ describe('widgetService', () => {
         todayWater: 1500,
         dailyGoal: 2000,
         percentage: 75,
-        streak: 3,
         glassCapacity: 250,
         lastUpdated: '2026-01-27T12:00:00.000Z',
         dateKey: '2026-01-27',
@@ -234,7 +204,6 @@ describe('widgetService', () => {
         todayWater: 1500,
         dailyGoal: 2000,
         percentage: 75,
-        streak: 3,
         glassCapacity: 250,
         lastUpdated: '2026-01-28T12:00:00.000Z',
         dateKey: '2026-01-28',
@@ -251,7 +220,6 @@ describe('widgetService', () => {
         todayWater: 1000,
         dailyGoal: 2000,
         percentage: 50,
-        streak: 3,
         glassCapacity: 250,
         lastUpdated: '2026-01-28T12:00:00.000Z',
         dateKey: '2026-01-28',
@@ -269,7 +237,6 @@ describe('widgetService', () => {
         todayWater: 1000,
         dailyGoal: 2000,
         percentage: 50,
-        streak: 3,
         glassCapacity: 250,
         lastUpdated: '2026-01-28T12:00:00.000Z',
         dateKey: '2026-01-28',
@@ -285,7 +252,6 @@ describe('widgetService', () => {
         todayWater: 1000,
         dailyGoal: 2000,
         percentage: 50,
-        streak: 3,
         glassCapacity: 250,
         lastUpdated: '2026-01-28T12:00:00.000Z',
         dateKey: '2026-01-28',
@@ -311,7 +277,6 @@ describe('widgetService', () => {
         todayWater: 25000,
         dailyGoal: 2000,
         percentage: 100,
-        streak: 3,
         glassCapacity: 250,
         lastUpdated: '2026-01-28T12:00:00.000Z',
         dateKey: '2026-01-28',
@@ -339,7 +304,6 @@ describe('widgetService', () => {
         todayWater: -100,
         dailyGoal: 2000,
         percentage: 0,
-        streak: 3,
         glassCapacity: 250,
         lastUpdated: '2026-01-28T12:00:00.000Z',
         dateKey: '2026-01-28',

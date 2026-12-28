@@ -12,8 +12,6 @@ import { getLocales } from "expo-localization";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { useOnboardingStore } from "@/stores/onboarding";
-import { useGamificationStore } from "@/stores/gamification";
-import { useBackupStore } from "@/stores/backup";
 import { useNotificationsStore } from "@/stores/notifications";
 import { useConsentStore } from "@/stores/consent";
 import { useThemeStore } from "@/stores/theme";
@@ -35,11 +33,6 @@ export default function RootLayout() {
     day,
   } = useSetupStore();
   const { fetchOrInitData: fetchOrInitOnboarding } = useOnboardingStore();
-  const {
-    fetchOrInitData: fetchOrInitGamification,
-    checkAndUnlockAchievements,
-  } = useGamificationStore();
-  const { createAutomaticBackup } = useBackupStore();
   const { fetchOrInitData: fetchOrInitNotifications, scheduleReminders } =
     useNotificationsStore();
   const { initializeConsent } = useConsentStore();
@@ -74,12 +67,9 @@ export default function RootLayout() {
     fetchOrInitSetup,
     fetchOrInitWaterData,
     fetchOrInitOnboarding,
-    fetchOrInitGamification,
     fetchOrInitNotifications,
     fetchOrInitTheme,
     initializeConsent,
-    createAutomaticBackup,
-    checkAndUnlockAchievements,
   });
 
   const colorScheme = useAppliedTheme();

@@ -12,7 +12,7 @@ The app now includes a comprehensive analytics foundation that can be integrated
 
 - **User Engagement**: Button clicks, page views, feature usage
 - **Goal Achievements**: Daily goals met, streak milestones
-- **Data Exports**: PDF/CSV/JSON export success/failure
+- **Data Exports**: JSON export success/failure
 - **Performance Metrics**: Operation duration and success rates
 - **Error Tracking**: Automatic error logging with context
 
@@ -24,71 +24,13 @@ Analytics events are tracked through the `utils/analytics.ts` module:
 import { trackEngagement, trackGoalAchievement } from '@/utils/analytics';
 
 // Track user engagement
-trackEngagement('button_clicked', { button: 'export_pdf' });
+trackEngagement('button_clicked', { button: 'export_data' });
 
 // Track goal achievement
 trackGoalAchievement('daily_goal', 2000);
 ```
 
-### 2. Advanced Reporting
-
-#### Trend Analysis
-
-The statistics view now includes trend analysis comparing current period performance with the previous period:
-
-- **Trend Direction**: Up, Down, or Stable
-- **Percentage Change**: Quantified improvement or decline
-- **Visual Indicators**: Color-coded arrows showing trend direction
-
-Features:
-- Weekly and monthly trend comparison
-- Average intake comparison
-- Goal achievement rate trends
-- Automatic trend tracking in analytics
-
-#### Period Comparison
-
-Compare your current week/month with the previous period to understand your progress:
-
-```typescript
-const { current, previous } = getComparisonWithPreviousPeriod('week');
-```
-
-### 3. PDF Export
-
-> **Note:** PDF export functionality is currently hidden from the user interface but remains available in the codebase for future use. The functions in `utils/pdfExport.ts` are fully implemented and tested.
-
-Export detailed reports as PDF documents for sharing or record-keeping.
-
-#### Report Types
-
-1. **Weekly Report**: 7-day summary with charts and statistics
-2. **Monthly Report**: 30-day comprehensive report
-
-#### Report Contents
-
-- Summary statistics (average, total, days tracked, goal achievement rate)
-- Visual chart of daily intake
-- Metadata (report period, daily goal, generation date)
-- Professional formatting with color-coded visualizations
-
-#### Programmatic Usage
-
-The PDF export functions can be called programmatically:
-
-```typescript
-import { exportWeeklyReport, exportMonthlyReport } from '@/utils/pdfExport';
-
-// Export weekly report
-const success = await exportWeeklyReport(stats, minimumWater);
-
-// Export monthly report
-const success = await exportMonthlyReport(stats, minimumWater);
-```
-
-Technical implementation in `utils/pdfExport.ts` using `expo-print`.
-
-### 4. Enhanced Error Monitoring
+### 2. Enhanced Error Monitoring
 
 #### Error Logging
 
@@ -120,7 +62,7 @@ This automatically tracks:
 - Success/failure status
 - Error details if operation fails
 
-### 5. Analytics Integration Points
+### 3. Analytics Integration Points
 
 The codebase is prepared for integration with analytics platforms. Below are detailed integration guides.
 
@@ -255,11 +197,11 @@ trackEvent({
 **Track Data Exports:**
 
 ```typescript
-// PDF export
+// Data export
 trackEvent({
   category: 'data_export',
   action: 'export_success',
-  label: 'pdf',
+  label: 'json',
   metadata: {
     report_type: 'weekly',
     timestamp: new Date().toISOString(),
@@ -310,13 +252,12 @@ Based on the water tracking app functionality:
 
 3. **Engagement:**
    - `statistics_viewed` (label: 'weekly' | 'monthly')
-   - `achievement_unlocked` (label: achievement name)
    - `streak_milestone` (value: days)
 
 4. **Data Management:**
    - `backup_created` (label: 'manual' | 'automatic')
-   - `data_exported` (label: 'json' | 'csv')
-   - `data_imported` (label: 'json' | 'csv')
+   - `data_exported` (label: 'json')
+   - `data_imported` (label: 'json')
 
 5. **Errors:**
    - `error_occurred` (label: error message)
@@ -447,37 +388,10 @@ if (service === 'firebase') {
 import { trackEngagement } from '@/utils/analytics';
 
 // Track when user exports data
-trackEngagement('export_pdf_clicked', { period: 'weekly' });
+trackEngagement('export_clicked', { format: 'json' });
 
 // Track screen views
 trackEngagement('screen_viewed', { screen: 'statistics' });
-```
-
-### Generating Reports
-
-```typescript
-import { exportWeeklyReport, exportMonthlyReport } from '@/utils/pdfExport';
-
-// Export weekly report
-const success = await exportWeeklyReport(stats, minimumWater);
-
-// Export monthly report
-const success = await exportMonthlyReport(stats, minimumWater);
-```
-
-### Analyzing Trends
-
-```typescript
-import { useStatisticsStore } from '@/stores/statistics';
-
-const { getTrend } = useStatisticsStore();
-const trend = getTrend('week');
-
-// trend = {
-//   direction: 'up',
-//   percentageChange: 15,
-//   description: 'Average increased by 15%'
-// }
 ```
 
 ## Testing
@@ -511,7 +425,6 @@ These features enable:
 
 1. **Data-Driven Decisions**: Analytics provide insights into user behavior
 2. **Quality Improvement**: Error monitoring helps identify and fix issues
-3. **User Engagement**: Trend analysis motivates users
 4. **Performance Optimization**: Performance tracking identifies bottlenecks
 5. **Export Capabilities**: Users can share and archive their progress
 
@@ -519,19 +432,15 @@ These features enable:
 
 ### Dependencies
 
-- `expo-print`: PDF generation (v14.x)
 - Existing: `dayjs`, `zustand`, `react-native-gifted-charts`
 
 ### Files Modified/Created
 
 **Created:**
 - `utils/analytics.ts`: Analytics tracking system
-- `utils/pdfExport.ts`: PDF report generation
 - `utils/__tests__/analytics.test.ts`: Analytics tests
 
 **Modified:**
-- `stores/statistics.ts`: Added trend analysis and period comparison
-- `app/(tabs)/statistics.tsx`: Added PDF export and trend display
 - `utils/errorLogging.ts`: Integrated analytics tracking
 - `i18n/en/translation.json`: Added translations
 - `i18n/pl/translation.json`: Added Polish translations
@@ -539,21 +448,16 @@ These features enable:
 ### Performance Considerations
 
 - Analytics events are logged asynchronously
-- PDF generation is done on-demand
-- Trend calculations are memoized in the store
 - Error tracking has minimal overhead
 
 ## Internationalization
 
 All new features support both English and Polish:
 
-- Export PDF (Eksportuj PDF)
-- Trend Analysis (Analiza trendów)
 - Advanced Reports (Zaawansowane raporty)
 - Monthly/Weekly Report (Raport miesięczny/tygodniowy)
 
 ## Accessibility
 
-- Clear visual indicators for trends (colors + arrows)
 - Descriptive text for screen readers
 - Consistent button styles and feedback

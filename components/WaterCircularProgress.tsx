@@ -1,75 +1,44 @@
 import React from "react";
 import { Text } from "react-native";
-import { useWater } from "@/hooks/useWater";
 import { useTranslation } from "react-i18next";
 import { colors } from "@/constants/colors";
 import CircularProgress from "@/components/CircularProgress";
-import Animated, {
-  FadeIn,
-  FadeOut,
-  LayoutAnimationConfig,
-} from "react-native-reanimated";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { usePace } from "@/hooks/usePace";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 const RING_SIZE = 240;
 const STROKE_WIDTH = 20;
-const ANIMATION_DURATION = 50;
+
+const toPercent = (amount: number, goal: number) =>
+  goal > 0 ? Math.min((amount / goal) * 100, 100) : 0;
 
 export default function WaterCircularProgress() {
-  const { water, minimumWater, percentOfDailyWater, leftToDrink } = useWater();
+  const { status, intake, goal, expected } = usePace();
   const { t } = useTranslation();
   const themeColors = useThemeColors();
-
-  const isGoalAchieved = leftToDrink <= 0;
-  const progressColor = isGoalAchieved ? colors.green[500] : colors.blue[500];
-  const trackColor = isGoalAchieved
-    ? themeColors.trackSuccess
-    : themeColors.trackProgress;
+  const isGoalMet = status === "goalMet";
 
   return (
     <CircularProgress
       size={RING_SIZE}
       strokeWidth={STROKE_WIDTH}
-      progress={percentOfDailyWater}
-      trackColor={trackColor}
-      progressColor={progressColor}
+      progress={toPercent(intake, goal)}
+      trackColor={
+        isGoalMet ? themeColors.trackSuccess : themeColors.trackProgress
+      }
+      progressColor={isGoalMet ? colors.green[600] : colors.blue[500]}
+      underlay={
+        status === "behind"
+          ? { progress: toPercent(expected, goal), color: colors.amber[500] }
+          : undefined
+      }
     >
-      <LayoutAnimationConfig skipEntering>
-        {!isGoalAchieved && (
-          <Animated.View
-            entering={FadeIn.delay(ANIMATION_DURATION)}
-            exiting={FadeOut.duration(ANIMATION_DURATION)}
-            className="items-center"
-          >
-            <Text className="text-3xl font-bold text-gray-900 dark:text-gray-100">
-              {water}ml
-            </Text>
-            <Text className="text-base text-gray-500 dark:text-gray-400 mt-1 font-semibold">
-              {t("waterGoalOf", { goal: minimumWater })}
-            </Text>
-          </Animated.View>
-        )}
-        {isGoalAchieved && (
-          <Animated.View
-            entering={FadeIn.delay(ANIMATION_DURATION)}
-            exiting={FadeOut.duration(ANIMATION_DURATION)}
-            className="items-center"
-          >
-            <FontAwesome
-              name="check-circle"
-              size={32}
-              color={colors.green[500]}
-            />
-            <Text className="text-lg font-semibold text-green-600 dark:text-green-400 mt-1 text-center px-4">
-              {t("youDrankEnoughWaterToday")}
-            </Text>
-            <Text className="text-sm text-green-500 dark:text-green-400 mt-1 font-semibold">
-              {water}ml {t("waterGoalOf", { goal: minimumWater })}
-            </Text>
-          </Animated.View>
-        )}
-      </LayoutAnimationConfig>
+      <Text className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+        {t("amountMl", { amount: intake })}
+      </Text>
+      <Text className="mt-1 text-base font-semibold text-gray-500 dark:text-gray-400">
+        {t("waterGoalOf", { goal })}
+      </Text>
     </CircularProgress>
   );
 }

@@ -33,6 +33,9 @@ export type ThemeColors = {
   navText: string;
   trackSuccess: string;
   trackProgress: string;
+  paceBehind: string;
+  paceGood: string;
+  paceNeutral: string;
 };
 
 export const LIGHT_COLORS: ThemeColors = {
@@ -57,6 +60,9 @@ export const LIGHT_COLORS: ThemeColors = {
   navText: colors.gray[900],
   trackSuccess: colors.green[100],
   trackProgress: colors.blue[100],
+  paceBehind: colors.amber[800],
+  paceGood: colors.green[700],
+  paceNeutral: colors.blue[700],
 };
 
 export const DARK_COLORS: ThemeColors = {
@@ -81,6 +87,9 @@ export const DARK_COLORS: ThemeColors = {
   navText: colors.gray[100],
   trackSuccess: colors.green[900],
   trackProgress: colors.blue[900],
+  paceBehind: colors.amber[300],
+  paceGood: colors.green[300],
+  paceNeutral: colors.blue[300],
 };
 
 /**

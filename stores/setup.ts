@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import dayjs from "dayjs";
 import { DEFAULT_DATE_FORMAT } from "@/config/date";
 import * as Localization from "expo-localization";
 import { sanitizePositiveNumber, isValidTimeFormat } from "@/utils/validation";
@@ -14,7 +13,6 @@ export enum SetupOptions {
   DAY = "day",
   DATE_FORMAT = "dateFormat",
   LANGUAGE_CODE = "languageCode",
-  HAPTICS_ENABLED = "hapticsEnabled",
   QUICK_ACTIONS = "quickActions",
 }
 
@@ -46,27 +44,46 @@ type SetupState = {
   };
   [SetupOptions.DATE_FORMAT]: string;
   [SetupOptions.LANGUAGE_CODE]?: string;
-  [SetupOptions.HAPTICS_ENABLED]: boolean;
   [SetupOptions.QUICK_ACTIONS]: QuickAction[];
 };
 
 type SetupActions = {
   setGlassCapacity: (capacity: string) => Promise<void>;
   setMinimumWater: (water: string) => Promise<void>;
-  setGlassCapacityTemp: (capacity: string) => void;
-  setMinimumWaterTemp: (water: string) => void;
   setLanguageCode: (languageCode: string) => Promise<void>;
-  setHapticsEnabled: (enabled: boolean) => Promise<void>;
   getOptions: () => SetupState;
   setOption: (option: SetupOptions, value: number | string | {} | boolean | QuickAction[]) => Promise<void>;
   reset: () => Promise<void>;
   fetchOrInitData: () => Promise<void>;
-  getDayProgress: () => number;
   setQuickActions: (quickActions: QuickAction[]) => Promise<void>;
   updateQuickAction: (id: string, updates: Partial<QuickAction>) => Promise<void>;
 };
 
 const storageKey = "setupData";
+
+const GLASS_ACTION_ID = "glass";
+
+/** Sets the amount of the Glass Quick Action, leaving the others untouched */
+const withGlassAmount = (quickActions: QuickAction[], glassCapacity: string): QuickAction[] =>
+  quickActions.map((action) =>
+    action.id === GLASS_ACTION_ID ? { ...action, amount: Number(glassCapacity) } : action
+  );
+
+/**
+ * Older versions stored the Glass size and the Glass Quick Action separately, so they can differ.
+ * Keeps the one the user changed; when both were changed, the button on the home screen wins.
+ */
+const reconcileGlass = (
+  glassCapacity: string,
+  quickActions: QuickAction[]
+): { glassCapacity: string; quickActions: QuickAction[] } => {
+  const glassAction = quickActions.find((action) => action.id === GLASS_ACTION_ID);
+  const reconciled =
+    glassAction && glassAction.amount > 0 && glassAction.amount !== DEFAULT_GLASS_CAPACITY
+      ? String(glassAction.amount)
+      : String(Math.min(Number(glassCapacity), MAX_QUICK_ACTION_AMOUNT));
+  return { glassCapacity: reconciled, quickActions: withGlassAmount(quickActions, reconciled) };
+};
 
 const initialState: SetupState = {
   glassCapacity: String(DEFAULT_GLASS_CAPACITY),
@@ -77,7 +94,6 @@ const initialState: SetupState = {
   },
   dateFormat: DEFAULT_DATE_FORMAT,
   languageCode: Localization.getLocales()[0].languageCode || "en",
-  hapticsEnabled: true,
   quickActions: DEFAULT_QUICK_ACTIONS,
 };
 
@@ -119,11 +135,6 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
             validatedData.languageCode = parsedData.languageCode;
           }
 
-          // Validate haptics setting (default to true if not set)
-          if (typeof parsedData.hapticsEnabled === 'boolean') {
-            validatedData.hapticsEnabled = parsedData.hapticsEnabled;
-          }
-
           // Validate quick actions
           if (Array.isArray(parsedData.quickActions)) {
             const validLabelKeys: QuickActionLabelKey[] = [
@@ -152,7 +163,10 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
             }
           }
 
-          set(validatedData);
+          set({
+            ...validatedData,
+            ...reconcileGlass(validatedData.glassCapacity, validatedData.quickActions),
+          });
         } else {
           logWarning('Invalid setup data structure, reinitializing', {
             operation: 'fetchOrInitData',
@@ -190,13 +204,13 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
     day: get().day,
     dateFormat: get()[SetupOptions.DATE_FORMAT],
     languageCode: get()[SetupOptions.LANGUAGE_CODE],
-    hapticsEnabled: get()[SetupOptions.HAPTICS_ENABLED],
     quickActions: get()[SetupOptions.QUICK_ACTIONS],
   }),
   setGlassCapacity: async (capacity: string) => {
     try {
       // Sanitize and persist to storage
       const sanitized = sanitizePositiveNumber(capacity, String(DEFAULT_GLASS_CAPACITY));
+      set((state) => ({ quickActions: withGlassAmount(state.quickActions, sanitized) }));
       await get().setOption(SetupOptions.GLASS_CAPACITY, sanitized);
       // Sync to widget as glass capacity affects quick add button
       await syncToWidget();
@@ -221,20 +235,6 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
       });
     }
   },
-  setGlassCapacityTemp: (capacity: string) => {
-    // Temporary update without persisting - for editing
-    set((state) => ({
-      ...state,
-      [SetupOptions.GLASS_CAPACITY]: capacity,
-    }));
-  },
-  setMinimumWaterTemp: (water: string) => {
-    // Temporary update without persisting - for editing
-    set((state) => ({
-      ...state,
-      [SetupOptions.MINIMUM_WATER]: water,
-    }));
-  },
   setOption: async (option: SetupOptions, value: number | string | {} | boolean | QuickAction[]) => {
     set((state) => ({
       ...state,
@@ -254,9 +254,6 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
   setLanguageCode: async (languageCode: string) => {
     await get().setOption(SetupOptions.LANGUAGE_CODE, languageCode);
   },
-  setHapticsEnabled: async (enabled: boolean) => {
-    await get().setOption(SetupOptions.HAPTICS_ENABLED, enabled);
-  },
   reset: async () => {
     set(initialState);
     try {
@@ -268,74 +265,6 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
       });
     }
   },
-  getDayProgress: () => {
-    try {
-      const { startHour, endHour } = get().day;
-      
-      // Validate time formats
-      if (!isValidTimeFormat(startHour) || !isValidTimeFormat(endHour)) {
-        logWarning('Invalid time format in day progress calculation', {
-          operation: 'getDayProgress',
-          component: 'SetupStore',
-          data: { startHour, endHour },
-        });
-        return 0;
-      }
-      
-      const endHourDate = dayjs(endHour, ["HH:mm", "H"], true);
-      const startHourDate = dayjs(startHour, ["HH:mm", "H"], true);
-      
-      if (!endHourDate.isValid() || !startHourDate.isValid()) {
-        logWarning('Invalid dayjs parsing in day progress', {
-          operation: 'getDayProgress',
-          component: 'SetupStore',
-          data: { startHour, endHour },
-        });
-        return 0;
-      }
-      
-      const endHourInMinutes = endHourDate.hour() * 60 + endHourDate.minute();
-      const startHourInMinutes = startHourDate.hour() * 60 + startHourDate.minute();
-      const fullDayInMinutes = endHourDate.diff(startHourDate, "minutes");
-      
-      if (fullDayInMinutes <= 0) {
-        logWarning('Invalid day duration in progress calculation', {
-          operation: 'getDayProgress',
-          component: 'SetupStore',
-          data: { startHour, endHour, fullDayInMinutes },
-        });
-        return 0;
-      }
-      
-      const now = dayjs();
-      const currentHour = now.hour();
-      const currentMinute = now.minute();
-      const currentTimeInMinutes = currentHour * 60 + currentMinute;
-      
-      if (currentTimeInMinutes <= startHourInMinutes) {
-        return 0;
-      }
-      if (currentTimeInMinutes >= endHourInMinutes) {
-        return 100;
-      }
-      
-      const progress = Math.round(
-        ((currentTimeInMinutes - startHourInMinutes) / fullDayInMinutes) * 100,
-      );
-      
-      if (!progress || progress < 0) {
-        return 0;
-      }
-      
-      return Math.min(progress, 100);
-    } catch (error) {
-      logError(error, {
-        operation: 'getDayProgress',
-        component: 'SetupStore',
-      });
-      return 0;
-    }
-  },
   setQuickActions: async (quickActions: QuickAction[]) => {
     await get().setOption(SetupOptions.QUICK_ACTIONS, quickActions);
   },
@@ -345,5 +274,8 @@ export const useSetupStore = create<SetupState & SetupActions>((set, get) => ({
       action.id === id ? { ...action, ...updates } : action
     );
     await get().setQuickActions(updatedActions);
+    if (id === GLASS_ACTION_ID && updates.amount !== undefined) {
+      await get().setGlassCapacity(String(updates.amount));
+    }
   },
 }));

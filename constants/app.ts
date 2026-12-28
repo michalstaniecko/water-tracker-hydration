@@ -22,9 +22,6 @@ export type PickerOption = {
   label: string;
 };
 
-// Backup settings
-export const AUTO_BACKUP_RETENTION_DAYS = 7;
-
 // Quick Actions settings
 export const MAX_QUICK_ACTIONS = 6;
 export const MAX_QUICK_ACTION_AMOUNT = 5000;
@@ -51,3 +48,17 @@ export const generateGlassCapacityOptions = (): PickerOption[] => {
  * This avoids recalculating options on each render.
  */
 export const GLASS_CAPACITY_OPTIONS = generateGlassCapacityOptions();
+
+/**
+ * Picker option closest to the Glass size, which may be any amount.
+ * Keeps the picker wheel and the amount being added in agreement.
+ */
+export const getClosestGlassOption = (glassCapacity: string): string => {
+  const target = Number(glassCapacity) || DEFAULT_GLASS_CAPACITY;
+  return GLASS_CAPACITY_OPTIONS.reduce((closest, option) =>
+    Math.abs(Number(option.value) - target) <
+    Math.abs(Number(closest.value) - target)
+      ? option
+      : closest,
+  ).value;
+};

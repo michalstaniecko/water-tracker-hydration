@@ -7,10 +7,8 @@
 export const REMINDER_INTERVALS = [60, 120, 180] as const;
 export type ReminderInterval = (typeof REMINDER_INTERVALS)[number];
 
-// Maximum notification options — 0 means unlimited and is placed last for UI display order
-export const MAX_NOTIFICATION_OPTIONS = [1, 2, 3, 0] as const;
-export type MaxNotificationOption = (typeof MAX_NOTIFICATION_OPTIONS)[number];
-export const DEFAULT_MAX_NOTIFICATIONS: MaxNotificationOption = 3;
+// How many reminders are sent in a row before the user logs a drink
+export const MAX_NOTIFICATIONS_BEFORE_DRINK = 3;
 
 // Default values
 export const DEFAULT_REMINDER_INTERVAL: ReminderInterval = 120;

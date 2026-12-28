@@ -7,7 +7,6 @@ struct HydrationEntry: TimelineEntry {
     let todayWater: Int
     let dailyGoal: Int
     let percentage: Double
-    let streak: Int
     let glassCapacity: Int
 }
 
@@ -21,7 +20,6 @@ struct HydrationProvider: TimelineProvider {
             todayWater: 1500,
             dailyGoal: 2000,
             percentage: 75,
-            streak: 5,
             glassCapacity: 250
         )
     }
@@ -50,7 +48,6 @@ struct HydrationProvider: TimelineProvider {
             todayWater: userDefaults?.integer(forKey: "todayWater") ?? 0,
             dailyGoal: dailyGoal > 0 ? dailyGoal : 2000,
             percentage: userDefaults?.double(forKey: "percentage") ?? 0,
-            streak: userDefaults?.integer(forKey: "streak") ?? 0,
             glassCapacity: glassCapacity > 0 ? glassCapacity : 250
         )
     }
@@ -100,16 +97,6 @@ struct SmallWidgetView: View {
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
 
-            if entry.streak > 0 {
-                HStack(spacing: 2) {
-                    Image(systemName: "flame.fill")
-                        .foregroundColor(.orange)
-                        .font(.system(size: 10))
-                    Text("\(entry.streak)")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundColor(.orange)
-                }
-            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(8)
@@ -148,24 +135,12 @@ struct MediumWidgetView: View {
                 Text("of \(entry.dailyGoal)ml")
                     .font(.system(size: 13))
                     .foregroundColor(.secondary)
-
-                if entry.streak > 0 {
-                    HStack(spacing: 4) {
-                        Image(systemName: "flame.fill")
-                            .foregroundColor(.orange)
-                            .font(.system(size: 12))
-                        Text("\(entry.streak) day streak")
-                            .font(.system(size: 12))
-                            .foregroundColor(.orange)
-                    }
-                    .padding(.top, 2)
-                }
             }
 
             Spacer()
 
-            // Right: Quick Add Button (default 250ml)
-            Link(destination: URL(string: "hydration://?action=addwater&amount=250")!) {
+            // Right: Quick Add Button (one Glass)
+            Link(destination: URL(string: "hydration://?action=addwater&amount=\(entry.glassCapacity)")!) {
                 VStack(spacing: 4) {
                     ZStack {
                         Circle()
@@ -177,7 +152,7 @@ struct MediumWidgetView: View {
                             .foregroundColor(.blue)
                     }
 
-                    Text("+250ml")
+                    Text("+\(entry.glassCapacity)ml")
                         .font(.system(size: 10, weight: .medium))
                         .foregroundColor(.blue)
                 }
@@ -244,7 +219,6 @@ struct HydrationWidget_Previews: PreviewProvider {
                 todayWater: 1500,
                 dailyGoal: 2000,
                 percentage: 75,
-                streak: 5,
                 glassCapacity: 250
             ))
             .previewContext(WidgetPreviewContext(family: .systemSmall))
@@ -255,7 +229,6 @@ struct HydrationWidget_Previews: PreviewProvider {
                 todayWater: 1500,
                 dailyGoal: 2000,
                 percentage: 75,
-                streak: 5,
                 glassCapacity: 250
             ))
             .previewContext(WidgetPreviewContext(family: .systemMedium))

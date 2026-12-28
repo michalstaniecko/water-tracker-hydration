@@ -4,6 +4,7 @@ import * as Linking from "expo-linking";
 import { useNotificationsStore } from "@/stores/notifications";
 import { useSetupStore } from "@/stores/setup";
 import { getNotificationContent } from "@/services/notificationService";
+import { removeLegacyAutoBackups } from "@/utils/backup";
 import { logInfo } from "@/utils/errorLogging";
 import {
   initializeWidgetData,
@@ -16,24 +17,18 @@ interface UseAppLifecycleParams {
   fetchOrInitSetup: () => Promise<void>;
   fetchOrInitWaterData: () => Promise<void>;
   fetchOrInitOnboarding: () => Promise<void>;
-  fetchOrInitGamification: () => Promise<void>;
   fetchOrInitNotifications: () => Promise<void>;
   fetchOrInitTheme: () => Promise<void>;
   initializeConsent: () => Promise<void>;
-  createAutomaticBackup: () => void;
-  checkAndUnlockAchievements: () => void;
 }
 
 export function useAppLifecycle({
   fetchOrInitSetup,
   fetchOrInitWaterData,
   fetchOrInitOnboarding,
-  fetchOrInitGamification,
   fetchOrInitNotifications,
   fetchOrInitTheme,
   initializeConsent,
-  createAutomaticBackup,
-  checkAndUnlockAchievements,
 }: UseAppLifecycleParams) {
   const appState = useRef(AppState.currentState);
   const isNotificationsInitialized = useRef(false);
@@ -49,7 +44,6 @@ export function useAppLifecycle({
           nextAppState === "active"
         ) {
           fetchOrInitWaterData();
-          checkAndUnlockAchievements();
           // Sync any changes made from widget while app was in background
           // Only sync if widget data has been initialized and no sync is already in progress
           if (isWidgetInitialized.current && !isSyncing.current) {
@@ -110,7 +104,6 @@ export function useAppLifecycle({
         });
         if (!isNaN(amount) && amount > 0) {
           await handleWidgetAddWater(amount);
-          checkAndUnlockAchievements();
           logInfo("Water added successfully from deep link", {
             operation: "handleDeepLink",
             component: "RootLayout",
@@ -140,7 +133,6 @@ export function useAppLifecycle({
         fetchOrInitSetup(),
         fetchOrInitWaterData(),
         fetchOrInitOnboarding(),
-        fetchOrInitGamification(),
         fetchOrInitTheme(),
       ]);
 
@@ -148,8 +140,8 @@ export function useAppLifecycle({
       await fetchOrInitNotifications();
       isNotificationsInitialized.current = true;
 
-      // Create automatic backup on app start (once per day)
-      createAutomaticBackup();
+      // Free the space taken by the hidden daily backups of older versions
+      removeLegacyAutoBackups();
 
       // Initialize widget data after stores are loaded
       await initializeWidgetData();

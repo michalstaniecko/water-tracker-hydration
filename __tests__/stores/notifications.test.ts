@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   NOTIFICATIONS_STORAGE_KEY,
   DEFAULT_REMINDER_INTERVAL,
-  DEFAULT_MAX_NOTIFICATIONS,
+  MAX_NOTIFICATIONS_BEFORE_DRINK,
 } from "@/constants/notifications";
 
 // Mock notification service
@@ -45,7 +45,6 @@ const initialState = {
   lastScheduledTime: null,
   lastDrinkTimestamp: null,
   notificationsSinceLastDrink: 0,
-  maxNotifications: DEFAULT_MAX_NOTIFICATIONS,
   scheduledCount: 0,
 };
 
@@ -78,7 +77,6 @@ describe("NotificationsStore", () => {
       expect(state.lastScheduledTime).toBeNull();
       expect(state.lastDrinkTimestamp).toBeNull();
       expect(state.notificationsSinceLastDrink).toBe(0);
-      expect(state.maxNotifications).toBe(DEFAULT_MAX_NOTIFICATIONS);
       expect(state.scheduledCount).toBe(0);
     });
 
@@ -112,7 +110,6 @@ describe("NotificationsStore", () => {
         lastScheduledTime: "2026-01-28T10:00:00.000Z",
         lastDrinkTimestamp: "2026-01-28T09:30:00.000Z",
         notificationsSinceLastDrink: 2,
-        maxNotifications: 1,
         scheduledCount: 5,
       };
 
@@ -129,7 +126,6 @@ describe("NotificationsStore", () => {
       expect(state.lastScheduledTime).toBe("2026-01-28T10:00:00.000Z");
       expect(state.lastDrinkTimestamp).toBe("2026-01-28T09:30:00.000Z");
       expect(state.notificationsSinceLastDrink).toBe(2);
-      expect(state.maxNotifications).toBe(1);
       expect(state.scheduledCount).toBe(5);
       // permissionStatus comes from OS check, not storage
       expect(state.permissionStatus).toBe("granted");
@@ -160,7 +156,6 @@ describe("NotificationsStore", () => {
         enabled: "yes", // should be boolean
         intervalMinutes: 45, // not a valid interval (60, 120, 180)
         notificationsSinceLastDrink: -5, // negative
-        maxNotifications: 99, // not in MAX_NOTIFICATION_OPTIONS
         scheduledCount: -1, // negative
       };
 
@@ -174,13 +169,12 @@ describe("NotificationsStore", () => {
       expect(state.enabled).toBe(false);
       expect(state.intervalMinutes).toBe(DEFAULT_REMINDER_INTERVAL);
       expect(state.notificationsSinceLastDrink).toBe(0);
-      expect(state.maxNotifications).toBe(DEFAULT_MAX_NOTIFICATIONS);
       expect(state.scheduledCount).toBe(0);
     });
 
     it("should handle backward compatibility - missing new fields use defaults", async () => {
       // Simulates data saved by an older version that did not have
-      // maxNotifications, scheduledCount, lastDrinkTimestamp, or
+      // scheduledCount, lastDrinkTimestamp, or
       // notificationsSinceLastDrink
       const oldVersionData = {
         enabled: true,
@@ -202,7 +196,6 @@ describe("NotificationsStore", () => {
       // Missing fields fall back to defaults
       expect(state.lastDrinkTimestamp).toBeNull();
       expect(state.notificationsSinceLastDrink).toBe(0);
-      expect(state.maxNotifications).toBe(DEFAULT_MAX_NOTIFICATIONS);
       expect(state.scheduledCount).toBe(0);
     });
 
@@ -270,7 +263,6 @@ describe("NotificationsStore", () => {
         enabled: true,
         permissionStatus: "granted",
         intervalMinutes: 60,
-        maxNotifications: 3,
       });
 
       (scheduleSmartNotifications as jest.Mock).mockResolvedValue({
@@ -286,7 +278,7 @@ describe("NotificationsStore", () => {
           intervalMinutes: 60,
           startHour: "08:00",
           endHour: "22:00",
-          maxNotifications: 3,
+          maxNotifications: MAX_NOTIFICATIONS_BEFORE_DRINK,
           notificationsSinceLastDrink: 0,
           title: "Test",
           body: "Test body",

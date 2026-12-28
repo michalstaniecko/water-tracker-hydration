@@ -19,9 +19,6 @@ import { convertDateFormat } from "@/utils/date";
 import { useSetupStore } from "@/stores/setup";
 import { StatisticsSkeleton } from "@/components/skeletons/StatisticsSkeleton";
 import { useThemeColors } from "@/hooks/useThemeColors";
-// PDF export functions kept for future use but hidden from UI
-// import { exportWeeklyReport, exportMonthlyReport } from "@/utils/pdfExport";
-// import { trackEngagement } from "@/utils/analytics";
 
 type TabType = "week" | "month" | "history";
 
@@ -36,11 +33,7 @@ const possibleDateFormatsFrom = [
 export default function Statistics() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabType>("week");
-  // PDF export state - hidden from UI but kept for future use
-  // const [isExporting, setIsExporting] = useState(false);
-  const { getPeriodStats, getBestDay, getCurrentStreak, getTrend } =
-    useStatisticsStore();
-  const { minimumWater } = useSetupStore();
+  const { getPeriodStats, getCurrentStreak } = useStatisticsStore();
   // Subscribe to water history to trigger re-render when water data changes
   const history = useWaterStore((state) => state.history);
   const themeColors = useThemeColors();
@@ -50,9 +43,7 @@ export default function Statistics() {
 
   const period: PeriodType = activeTab === "month" ? "month" : "week";
   const stats = getPeriodStats(period);
-  const bestDay = getBestDay(period);
   const streak = getCurrentStreak();
-  const trend = getTrend(period);
 
   const screenWidth = Dimensions.get("window").width;
   const hasData = stats.daysTracked > 0;
@@ -67,34 +58,6 @@ export default function Statistics() {
         };
       })
     : [];
-
-  // PDF export handler - hidden from UI but kept for future use
-  // const handleExportPDF = async () => {
-  //   if (!hasData) {
-  //     Alert.alert(t("noDataAvailable"), "");
-  //     return;
-  //   }
-  //
-  //   setIsExporting(true);
-  //   trackEngagement("export_pdf_clicked", { period });
-  //
-  //   try {
-  //     const success =
-  //       period === "week"
-  //         ? await exportWeeklyReport(stats, parseInt(minimumWater))
-  //         : await exportMonthlyReport(stats, parseInt(minimumWater));
-  //
-  //     if (success) {
-  //       Alert.alert(t("errors:pdfExportSuccess"), "");
-  //     } else {
-  //       Alert.alert(t("errors:pdfExportFailed"), "");
-  //     }
-  //   } catch {
-  //     Alert.alert(t("errors:pdfExportFailed"), "");
-  //   } finally {
-  //     setIsExporting(false);
-  //   }
-  // };
 
   if (isLoading) {
     return (
@@ -203,89 +166,12 @@ export default function Statistics() {
                 />
               )}
 
-              {/* Export PDF Button - Hidden from UI but kept for future use */}
-              {/* {hasData && activeTab !== "history" && (
-                <TouchableOpacity
-                  className={`p-4 rounded-lg ${isExporting ? "bg-gray-400" : "bg-blue-600"}`}
-                  onPress={handleExportPDF}
-                  disabled={isExporting}
-                >
-                  <Text className="text-center text-white font-semibold">
-                    {isExporting ? t("exportingPDF") : t("exportPDF")}
-                  </Text>
-                </TouchableOpacity>
-              )} */}
-
-              {/* Trend Analysis */}
-              {hasData && (
-                <View className="bg-purple-50 dark:bg-purple-950 rounded-lg p-4 mt-2">
-                  <Text className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">
-                    {t("trendAnalysis")}
-                  </Text>
-                  <View className="flex-row items-center gap-2">
-                    <Text
-                      className={`text-2xl ${
-                        trend.direction === "up"
-                          ? "text-green-600 dark:text-green-400"
-                          : trend.direction === "down"
-                            ? "text-red-600 dark:text-red-400"
-                            : "text-gray-600 dark:text-gray-400"
-                      }`}
-                    >
-                      {trend.direction === "up"
-                        ? "↑"
-                        : trend.direction === "down"
-                          ? "↓"
-                          : "→"}
-                    </Text>
-                    <View>
-                      <Text className="font-semibold text-base text-gray-900 dark:text-gray-100">
-                        {trend.direction === "up"
-                          ? t("trendUp")
-                          : trend.direction === "down"
-                            ? t("trendDown")
-                            : t("trendStable")}
-                      </Text>
-                      <Text className="text-sm text-gray-600 dark:text-gray-400">
-                        {trend.description}
-                      </Text>
-                      <Text className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        {t("comparedToPrevious")}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              )}
-
-              {/* Progress Summary */}
-              <Text className="text-xl font-bold mt-2 text-gray-900 dark:text-gray-100">
-                {t("progressSummary")}
-              </Text>
-
-              {/* Stats Cards */}
               <View className="flex-row gap-3">
                 <View className="flex-1">
                   <Card
                     title={`${stats.average}ml`}
                     description={t("average")}
                     backgroundColor="bg-blue-50"
-                  />
-                </View>
-                <View className="flex-1">
-                  <Card
-                    title={`${stats.total}ml`}
-                    description={t("total")}
-                    backgroundColor="bg-blue-50"
-                  />
-                </View>
-              </View>
-
-              <View className="flex-row gap-3">
-                <View className="flex-1">
-                  <Card
-                    title={`${stats.daysTracked}`}
-                    description={t("daysTracked")}
-                    backgroundColor="bg-green-50"
                   />
                 </View>
                 <View className="flex-1">
@@ -297,24 +183,11 @@ export default function Statistics() {
                 </View>
               </View>
 
-              <View className="flex-row gap-3">
-                <View className="flex-1">
-                  <Card
-                    title={`${streak} ${t("days")}`}
-                    description={t("currentStreak")}
-                    backgroundColor="bg-yellow-50"
-                  />
-                </View>
-                {bestDay && (
-                  <View className="flex-1">
-                    <Card
-                      title={`${bestDay.amount}ml`}
-                      description={t("bestDay")}
-                      backgroundColor="bg-yellow-50"
-                    />
-                  </View>
-                )}
-              </View>
+              <Card
+                title={`${streak} ${t("days")}`}
+                description={t("currentStreak")}
+                backgroundColor="bg-yellow-50"
+              />
             </>
           )}
         </View>

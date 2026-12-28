@@ -1,10 +1,9 @@
 import { View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import Animated, { CurvedTransition } from "react-native-reanimated";
-import CardDayProgress from "@/components/CardDayProgress";
-import CardWelcome from "@/components/onboarding/CardWelcome";
-import CardSecond from "@/components/onboarding/CardSecond";
-import CardThird from "@/components/onboarding/CardThird";
+import PaceStatus from "@/components/PaceStatus";
+import PaceSummary from "@/components/PaceSummary";
+import GoalQuestion from "@/components/onboarding/GoalQuestion";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import WaterInputSection from "@/components/WaterInputSection";
 import WaterCircularProgress from "@/components/WaterCircularProgress";
@@ -19,17 +18,15 @@ export default function Index() {
       <View style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
         <ScrollView
           className="dark:bg-gray-950"
-          contentContainerClassName={"p-5"}
+          contentContainerStyle={{ padding: 20, flexGrow: 1 }}
         >
-          <View className={"gap-3"}>
-            <CardWelcome />
-            <CardSecond />
+          <View className="grow justify-between gap-4">
             <Animated.View layout={CurvedTransition}>
-              <CardDayProgress />
+              <PaceStatus />
             </Animated.View>
-            <CardThird />
             <Animated.View layout={CurvedTransition}>
               <WaterCircularProgress />
+              <PaceSummary />
             </Animated.View>
             <Animated.View layout={CurvedTransition}>
               <WaterInputSection trackWaterAdd={trackWaterAdd} />
@@ -37,6 +34,7 @@ export default function Index() {
           </View>
         </ScrollView>
         <AdCountdownBanner countdown={countdown} />
+        <GoalQuestion />
       </View>
     </ErrorBoundary>
   );

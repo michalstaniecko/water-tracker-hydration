@@ -43,6 +43,12 @@ export const colors = {
     900: "#054340",
     950: "#022b2a",
   },
+  // Tailwind's own amber; marks water the user still has to catch up on
+  amber: {
+    300: "#fcd34d",
+    500: "#f59e0b",
+    800: "#92400e",
+  },
   yellow: {
     50: "#faf8f0",
     100: "#f2edd6",
@@ -138,6 +144,12 @@ export const colors = {
   black: "#0f172a",
   transparent: "transparent",
   current: "currentColor",
+} as const;
+
+/** Track colors shared by every Switch in the app */
+export const SWITCH_COLORS = {
+  false: colors.gray[300],
+  true: colors.blue[500],
 } as const;
 
 export type Colors = typeof colors;

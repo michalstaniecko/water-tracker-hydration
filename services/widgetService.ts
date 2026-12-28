@@ -7,7 +7,6 @@
 
 import { useWaterStore } from "@/stores/water";
 import { useSetupStore } from "@/stores/setup";
-import { useStatisticsStore } from "@/stores/statistics";
 import { getToday } from "@/utils/date";
 import {
   writeWidgetData,
@@ -35,28 +34,22 @@ function calculatePercentage(current: number, goal: number): number {
 function prepareWidgetData(): WidgetData {
   const waterStore = useWaterStore.getState();
   const setupStore = useSetupStore.getState();
-  const statisticsStore = useStatisticsStore.getState();
 
   const todayWater = parseInt(waterStore.getTodayWater(), 10) || 0;
   const dailyGoal = parseInt(setupStore.minimumWater, 10) || 2000;
   const glassCapacity = parseInt(setupStore.glassCapacity, 10) || 250;
-  const streak = statisticsStore.getCurrentStreak();
 
   const t = i18n.t.bind(i18n);
   const goalText = t("widgetGoalOf", { goal: dailyGoal });
-  const streakLabel = streak === 1 ? t("dayStreak") : t("daysStreak");
-  const streakText = `${streak} ${streakLabel}`;
 
   return {
     todayWater,
     dailyGoal,
     percentage: calculatePercentage(todayWater, dailyGoal),
-    streak,
     glassCapacity,
     lastUpdated: new Date().toISOString(),
     dateKey: getToday(),
     goalText,
-    streakText,
   };
 }
 

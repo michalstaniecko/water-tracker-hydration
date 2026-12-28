@@ -1,92 +1,139 @@
-import { View, Text, Pressable } from "react-native";
+import { useState } from "react";
+import { ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import AmountModal from "@/components/ui/AmountModal";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import InputTime from "@/components/ui/InputTime";
+import { ModalPicker } from "@/components/ui/ModalPicker";
+import { SettingsRow, SettingsSection } from "@/components/ui/SettingsList";
+import DataSection from "@/components/setup/DataSection";
+import RemindersSection from "@/components/setup/RemindersSection";
+import { languages } from "@/config/languages";
+import { MAX_DAILY_WATER } from "@/constants/app";
 import { useConsentStore } from "@/stores/consent";
-import { useThemeColors } from "@/hooks/useThemeColors";
+import { SetupOptions, useSetupStore } from "@/stores/setup";
+import { ThemePreference, useThemeStore } from "@/stores/theme";
 
-export default function SettingsMenu() {
+export default function Settings() {
   const router = useRouter();
-  const { t } = useTranslation(["setup", "consent"]);
+  const { t } = useTranslation([
+    "setup",
+    "consent",
+    "languages",
+    "translation",
+  ]);
+  const { minimumWater, quickActions, day, languageCode, ...setup } =
+    useSetupStore();
+  const { preference, setPreference } = useThemeStore();
   const { privacyOptionsRequired, showPrivacyOptions } = useConsentStore();
-  const themeColors = useThemeColors();
+  const [isEditingGoal, setIsEditingGoal] = useState(false);
 
-  const menuItems = [
-    {
-      id: "general",
-      title: t("general"),
-      icon: "sliders",
-      onPress: () => router.push("/(tabs)/setup/general"),
-    },
-    {
-      id: "appearance",
-      title: t("appearance"),
-      icon: "moon-o",
-      onPress: () => router.push("/(tabs)/setup/appearance"),
-    },
-    {
-      id: "reminders",
-      title: t("reminders"),
-      icon: "bell",
-      onPress: () => router.push("/(tabs)/setup/reminders"),
-    },
-    {
-      id: "quick-actions",
-      title: t("quickActions"),
-      icon: "bolt",
-      onPress: () => router.push("/(tabs)/setup/quick-actions"),
-    },
-    {
-      id: "backup",
-      title: t("backup"),
-      icon: "download",
-      onPress: () => router.push("/(tabs)/setup/backup"),
-    },
-    // Only show for EU users who have given consent
-    ...(privacyOptionsRequired
-      ? [
-          {
-            id: "privacy",
-            title: t("consent:privacySettings"),
-            icon: "shield",
-            onPress: showPrivacyOptions,
-          },
-        ]
-      : []),
-  ];
+  const enabledAmounts = quickActions
+    .filter((action) => action.enabled)
+    .map((action) => action.amount);
+
+  const handleGoalSave = (goal: string) => {
+    setIsEditingGoal(false);
+    setup.setMinimumWater(goal);
+  };
+
+  const timePickerTexts = {
+    confirmText: t("translation:confirm"),
+    cancelText: t("translation:cancel"),
+  };
 
   return (
-    <ErrorBoundary componentName="Settings Menu">
-      <View className="flex-1 bg-white dark:bg-gray-950 p-5">
-        <View className="gap-3">
-          {menuItems.map((item) => (
-            <Pressable
-              key={item.id}
-              onPress={item.onPress}
-              className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg flex-row items-center justify-between active:opacity-70"
-              accessibilityRole="button"
-              accessibilityLabel={item.title}
-            >
-              <View className="flex-row items-center gap-3">
-                <FontAwesome
-                  name={item.icon as any}
-                  size={24}
-                  color={themeColors.iconPrimary}
-                />
-                <Text className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                  {item.title}
-                </Text>
-              </View>
-              <FontAwesome
-                name="chevron-right"
-                size={16}
-                color={themeColors.iconMuted}
-              />
-            </Pressable>
-          ))}
-        </View>
-      </View>
+    <ErrorBoundary componentName="Settings">
+      <ScrollView
+        className="bg-gray-100 dark:bg-gray-950"
+        contentContainerClassName="gap-7 px-4 py-5"
+      >
+        <SettingsSection title={t("sectionDrinking")}>
+          <SettingsRow
+            label={t("dailyGoal")}
+            icon="tint"
+            value={`${minimumWater} ml`}
+            onPress={() => setIsEditingGoal(true)}
+          />
+          <SettingsRow
+            label={t("quickActions")}
+            icon="bolt"
+            value={
+              enabledAmounts.length > 0
+                ? `${enabledAmounts.join(" · ")} ml`
+                : t("off")
+            }
+            onPress={() => router.push("/(tabs)/setup/quick-actions")}
+          />
+        </SettingsSection>
+
+        <SettingsSection title={t("activityHours")}>
+          <InputTime
+            label={t("translation:dayStart")}
+            icon="sun-o"
+            value={day.startHour}
+            onChange={(startHour) =>
+              setup.setOption(SetupOptions.DAY, { ...day, startHour })
+            }
+            {...timePickerTexts}
+          />
+          <InputTime
+            label={t("translation:dayEnd")}
+            icon="moon-o"
+            value={day.endHour}
+            onChange={(endHour) =>
+              setup.setOption(SetupOptions.DAY, { ...day, endHour })
+            }
+            {...timePickerTexts}
+          />
+        </SettingsSection>
+
+        <RemindersSection />
+
+        <SettingsSection title={t("sectionApp")}>
+          <ModalPicker
+            label={t("language")}
+            icon="globe"
+            options={languages.map((language) => ({
+              label: t(`languages:${language.label}`),
+              value: language.code,
+            }))}
+            onSelect={setup.setLanguageCode}
+            value={languageCode}
+          />
+          <ModalPicker
+            label={t("theme")}
+            icon="adjust"
+            options={[
+              { label: t("themeAuto"), value: "auto" },
+              { label: t("themeLight"), value: "light" },
+              { label: t("themeDark"), value: "dark" },
+            ]}
+            onSelect={(value) => setPreference(value as ThemePreference)}
+            value={preference}
+          />
+          {privacyOptionsRequired && (
+            <SettingsRow
+              label={t("consent:privacySettings")}
+              icon="shield"
+              onPress={showPrivacyOptions}
+            />
+          )}
+        </SettingsSection>
+
+        <DataSection />
+      </ScrollView>
+
+      {isEditingGoal && (
+        <AmountModal
+          title={t("dailyGoal")}
+          value={minimumWater}
+          max={MAX_DAILY_WATER}
+          onSave={handleGoalSave}
+          onDismiss={() => setIsEditingGoal(false)}
+        />
+      )}
     </ErrorBoundary>
   );
 }
