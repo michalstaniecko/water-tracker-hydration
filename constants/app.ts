@@ -3,6 +3,9 @@
  * Centralizes magic numbers used across multiple components and stores.
  */
 
+export const PRIVACY_POLICY_URL =
+  "https://hydration.ihumbak.website/privacy-policy";
+
 // Glass capacity settings (in ml)
 export const MIN_GLASS_CAPACITY = 50;
 export const MAX_GLASS_CAPACITY = 475;
