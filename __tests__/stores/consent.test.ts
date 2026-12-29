@@ -2,8 +2,10 @@ import mobileAds, { AdsConsentStatus } from "react-native-google-mobile-ads";
 import firebaseConfig from "@/firebase.json";
 import { ConsentInitializationStatus } from "@/constants/consent";
 import {
+  isFirebaseAllowedByUserChoices,
   loadAndShowConsentFormIfRequired,
   requestConsentInfo,
+  showPrivacyOptionsForm,
 } from "@/services/consentService";
 import { initializeCrashlytics } from "@/services/crashlytics";
 import { initializeFirebaseAnalytics } from "@/services/firebaseAnalytics";
@@ -26,6 +28,8 @@ jest.mock("@/utils/errorLogging");
 
 const request = jest.mocked(requestConsentInfo);
 const showForm = jest.mocked(loadAndShowConsentFormIfRequired);
+const showOptions = jest.mocked(showPrivacyOptionsForm);
+const isAllowed = jest.mocked(isFirebaseAllowedByUserChoices);
 const firebaseServices = [
   jest.mocked(initializeFirebaseAnalytics),
   jest.mocked(initializeCrashlytics),
@@ -40,7 +44,9 @@ const consentInfo = (status: AdsConsentStatus, canRequestAds: boolean) => ({
 
 describe("Firebase and the consent step", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
+    jest.mocked(mobileAds).mockReturnValue({ initialize: jest.fn() } as never);
+    isAllowed.mockResolvedValue(true);
     useConsentStore.getState().reset();
   });
 
@@ -101,4 +107,45 @@ describe("Firebase and the consent step", () => {
       ConsentInitializationStatus.FAILED,
     );
   });
+
+  it("keeps Firebase off after a refusal, while ads still start", async () => {
+    request.mockResolvedValue(consentInfo(AdsConsentStatus.REQUIRED, false));
+    showForm.mockResolvedValue(consentInfo(AdsConsentStatus.OBTAINED, true));
+    isAllowed.mockResolvedValue(false);
+
+    await useConsentStore.getState().initializeConsent();
+
+    firebaseServices.forEach((init) => {
+      expect(init).toHaveBeenLastCalledWith(false);
+      expect(init).not.toHaveBeenCalledWith(true);
+    });
+    expect(useConsentStore.getState().isMobileAdsInitialized).toBe(true);
+  });
+
+  it("applies a saved refusal even when the consent step fails", async () => {
+    request.mockRejectedValue(new Error("offline"));
+    isAllowed.mockResolvedValue(false);
+
+    await useConsentStore.getState().initializeConsent();
+
+    firebaseServices.forEach((init) => {
+      expect(init.mock.calls).toEqual([[false]]);
+    });
+  });
+
+  it.each([true, false])(
+    "follows a change made in privacy options (allowed: %s)",
+    async (allowed) => {
+      showOptions.mockResolvedValue(
+        consentInfo(AdsConsentStatus.OBTAINED, true),
+      );
+      isAllowed.mockResolvedValue(allowed);
+
+      await useConsentStore.getState().showPrivacyOptions();
+
+      firebaseServices.forEach((init) => {
+        expect(init.mock.calls).toEqual([[allowed]]);
+      });
+    },
+  );
 });

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import mobileAds, { AdsConsentStatus } from "react-native-google-mobile-ads";
 import {
+  isFirebaseAllowedByUserChoices,
   requestConsentInfo,
   loadAndShowConsentFormIfRequired,
   showPrivacyOptionsForm,
@@ -26,6 +27,11 @@ type ConsentActions = {
   initializeConsent: () => Promise<void>;
   showPrivacyOptions: () => Promise<void>;
   reset: () => void;
+};
+
+const setFirebaseEnabled = async (enabled: boolean) => {
+  await initializeFirebaseAnalytics(enabled);
+  await initializeCrashlytics(enabled);
 };
 
 export const useConsentStore = create<ConsentState & ConsentActions>(
@@ -56,14 +62,20 @@ export const useConsentStore = create<ConsentState & ConsentActions>(
           component: "ConsentStore",
         });
 
+        // Firebase remembers its last state between launches, and versions up to
+        // 1.8.0 enabled it even after a refusal. Apply a saved refusal first,
+        // so it also holds when the steps below fail (e.g. offline).
+        if (!(await isFirebaseAllowedByUserChoices())) {
+          await setFirebaseEnabled(false);
+        }
+
         // Step 1: Request consent info update
         const consentInfo = await requestConsentInfo();
 
-        // Firebase remembers the last choice between launches. When the user has
-        // to be asked (again), keep it off until they answer.
+        // When the user has to be asked (again), keep Firebase off until they
+        // answer.
         if (consentInfo.status === AdsConsentStatus.REQUIRED) {
-          await initializeFirebaseAnalytics(false);
-          await initializeCrashlytics(false);
+          await setFirebaseEnabled(false);
         }
 
         // Step 2: Show consent form if required (for EU users who haven't consented)
@@ -86,9 +98,11 @@ export const useConsentStore = create<ConsentState & ConsentActions>(
           },
         });
 
-        // Step 3: Initialize Firebase services based on consent
-        await initializeFirebaseAnalytics(consentResult.canRequestAds);
-        await initializeCrashlytics(consentResult.canRequestAds);
+        // Step 3: Enable Firebase only if the user agreed to it
+        await setFirebaseEnabled(
+          consentResult.canRequestAds &&
+            (await isFirebaseAllowedByUserChoices()),
+        );
 
         // Step 4: Initialize Mobile Ads SDK if we can request ads
         if (consentResult.canRequestAds) {
@@ -148,8 +162,9 @@ export const useConsentStore = create<ConsentState & ConsentActions>(
         });
 
         // Update Firebase services based on new consent
-        await initializeFirebaseAnalytics(result.canRequestAds);
-        await initializeCrashlytics(result.canRequestAds);
+        await setFirebaseEnabled(
+          result.canRequestAds && (await isFirebaseAllowedByUserChoices()),
+        );
 
         // If user changed consent to allow ads and SDK not initialized
         if (result.canRequestAds && !get().isMobileAdsInitialized) {

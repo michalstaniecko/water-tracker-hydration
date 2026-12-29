@@ -18,18 +18,18 @@ let isAnalyticsEnabled = false;
 
 /**
  * Initialize Firebase Analytics based on user consent
- * @param canRequestAds - Whether user has consented to analytics/ads
+ * @param enabled - Whether user has consented to analytics
  */
 export async function initializeFirebaseAnalytics(
-  canRequestAds: boolean
+  enabled: boolean
 ): Promise<void> {
   try {
-    isAnalyticsEnabled = canRequestAds;
-    await setAnalyticsCollectionEnabled(getAnalytics(), canRequestAds);
+    isAnalyticsEnabled = enabled;
+    await setAnalyticsCollectionEnabled(getAnalytics(), enabled);
 
     if (__DEV__) {
       console.log(
-        `[Firebase Analytics] Collection ${canRequestAds ? "enabled" : "disabled"}`
+        `[Firebase Analytics] Collection ${enabled ? "enabled" : "disabled"}`
       );
     }
   } catch (error) {
