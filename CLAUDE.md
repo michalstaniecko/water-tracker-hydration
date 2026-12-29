@@ -46,7 +46,7 @@ i18next in `i18n/`. Languages: `cs, de, en, es, fr, hr, id, it, ja, pl, pt, uk`.
 - `widgets/{ios,android}` + `modules/hydration-widget` — native home-screen widgets and the bridging Expo module. See `utils/sharedData.ts` for the data bridge.
 
 ### Notable Integrations
-- Firebase: `@react-native-firebase/{app,analytics,crashlytics}` — config in `google-services.json` / `GoogleService-Info.plist`.
+- Firebase: `@react-native-firebase/{app,analytics,crashlytics}` — config in `google-services.json` / `GoogleService-Info.plist`. `firebase.json` keeps automatic collection off at native start; `stores/consent.ts` turns it on after the consent step.
 - AdMob: `react-native-google-mobile-ads` with consent flow in `services/consentService.ts` and UI in `components/ads/`.
 - Bottom sheets via `@gorhom/bottom-sheet`; charts via `react-native-gifted-charts`.
 

@@ -57,7 +57,14 @@ export const useConsentStore = create<ConsentState & ConsentActions>(
         });
 
         // Step 1: Request consent info update
-        await requestConsentInfo();
+        const consentInfo = await requestConsentInfo();
+
+        // Firebase remembers the last choice between launches. When the user has
+        // to be asked (again), keep it off until they answer.
+        if (consentInfo.status === AdsConsentStatus.REQUIRED) {
+          await initializeFirebaseAnalytics(false);
+          await initializeCrashlytics(false);
+        }
 
         // Step 2: Show consent form if required (for EU users who haven't consented)
         const consentResult = await loadAndShowConsentFormIfRequired();

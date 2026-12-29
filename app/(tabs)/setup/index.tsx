@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView } from "react-native";
+import { Linking, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import AmountModal from "@/components/ui/AmountModal";
@@ -10,10 +10,11 @@ import { SettingsRow, SettingsSection } from "@/components/ui/SettingsList";
 import DataSection from "@/components/setup/DataSection";
 import RemindersSection from "@/components/setup/RemindersSection";
 import { languages } from "@/config/languages";
-import { MAX_DAILY_WATER } from "@/constants/app";
+import { MAX_DAILY_WATER, PRIVACY_POLICY_URL } from "@/constants/app";
 import { useConsentStore } from "@/stores/consent";
 import { SetupOptions, useSetupStore } from "@/stores/setup";
 import { ThemePreference, useThemeStore } from "@/stores/theme";
+import { logError } from "@/utils/errorLogging";
 
 export default function Settings() {
   const router = useRouter();
@@ -36,6 +37,17 @@ export default function Settings() {
   const handleGoalSave = (goal: string) => {
     setIsEditingGoal(false);
     setup.setMinimumWater(goal);
+  };
+
+  const openPrivacyPolicy = async () => {
+    try {
+      await Linking.openURL(PRIVACY_POLICY_URL);
+    } catch (error) {
+      logError(error, {
+        operation: "openPrivacyPolicy",
+        component: "Settings",
+      });
+    }
   };
 
   const timePickerTexts = {
@@ -120,6 +132,11 @@ export default function Settings() {
               onPress={showPrivacyOptions}
             />
           )}
+          <SettingsRow
+            label={t("consent:privacyPolicy")}
+            icon="file-text-o"
+            onPress={openPrivacyPolicy}
+          />
         </SettingsSection>
 
         <DataSection />
